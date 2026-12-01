@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Norti · Panel interno</title>
+<style>
+:root{--bg:#F3F5F6;--card:#fff;--ink:#14232B;--muted:#5A666C;--line:#DCE3E6;--sun:#E8962E;--ok:#1E7F4F;--warn:#B26A00;--bad:#B3261E;--night:#0F2430}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1A22;--card:#12242E;--ink:#E8F2F6;--muted:#9AABB3;--line:#21414F;--ok:#5BC48C;--warn:#F2B14C;--bad:#FF8A80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--night);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo i{color:var(--sun);font-style:normal}
+header .sub{opacity:.7;font-size:13px}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{background:transparent;color:#fff;border:1px solid transparent;border-radius:999px;padding:6px 14px;font:600 13px inherit;cursor:pointer}
+nav button[aria-pressed="true"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:18px;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.tile[aria-pressed="true"]{outline:2px solid var(--sun)}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.tile span{color:var(--muted);font-size:12px}
+.tile.r1 b{color:var(--warn)}.tile.r2 b,.tile.r3 b,.tile.r4 b{color:var(--bad)}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(232,150,46,.08)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%;min-height:60px;resize:vertical}
+.btn{font:600 13px inherit;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--sun);border-color:var(--sun);color:#1b1206}.btn.bad{color:var(--bad);border-color:var(--bad)}
+.vacio{padding:24px;text-align:center;color:var(--muted)}
+#det{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;justify-content:flex-end}
+#det[hidden]{display:none}
+#det .panel{background:var(--bg);width:min(720px,100%);height:100%;overflow:auto;padding:20px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.kv span{display:block;font-size:12px;color:var(--muted)}.kv b{font-variant-numeric:tabular-nums}
+.decide{margin-top:8px;display:none}.decide.on{display:block}
+#login{max-width:420px;margin:60px auto}
+.err{color:var(--bad);font-size:13px;min-height:1em}
+.nota{font-size:12px;color:var(--muted);margin-top:16px}
+@media (max-width:640px){nav{margin-left:0;width:100%}th:nth-child(n+5):not(:last-child),td:nth-child(n+5):not(:last-child){display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">norti<i>.</i></div><div class="sub">Panel interno · prototipo</div>
+  <nav id="tabs" hidden>
+    <button data-t="solicitudes" aria-pressed="true">Solicitudes</button>
+    <button data-t="cartera" aria-pressed="false">Cartera</button>
+    <button data-t="cobranza" aria-pressed="false">Cobranza</button>
+    <button data-t="pld" aria-pressed="false">PLD</button>
+    <button data-t="une" aria-pressed="false">Aclaraciones</button>
+    <button data-t="auditoria" aria-pressed="false">Auditoría</button>
+    <span class="sub" id="quien"></span>
+    <button id="salir" type="button">Salir</button>
+  </nav>
+</header>
+<main>
+  <form id="login" class="card" hidden>
+    <h2>Entrar al panel</h2>
+    <p class="muted">Escribe tu llave de operador. Cada persona tiene la suya y ve solo lo de su rol. En desarrollo: <code>dev-internal</code> (admin), <code>dev-analista</code>, <code>dev-cobranza</code> o <code>dev-cumplimiento</code>.</p>
+    <div class="row"><input id="llave" type="password" autocomplete="off" placeholder="Llave interna" style="flex:1"><button class="btn pri">Entrar</button></div>
+    <p class="err" id="login-err"></p>
+  </form>
+
+  <section id="v-solicitudes" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">Solicitudes</h2>
+      <label class="row muted">Mostrar <select id="f-estatus">
+        <option value="pendientes">Pendientes</option><option value="en_revision">Por revisar (analista)</option><option value="">Todas</option><option value="aprobada">Aprobadas</option>
+        <option value="rechazada">Rechazadas</option><option value="dispersada">Dispersadas</option></select></label>
+    </div>
+    <p class="nota" id="aviso" role="status" hidden></p>
+    <div class="card tabla"><table>
+      <thead><tr><th>Cliente</th><th class="n">Monto</th><th class="n">Plazo</th><th class="n">Pago / ingreso</th><th>Motivo</th><th>Estatus</th></tr></thead>
+      <tbody id="t-sol"></tbody></table></div>
+  </section>
+
+  <section id="v-cartera" hidden>
+    <h2>Cartera al <span id="hoy"></span></h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="card tabla"><table>
+      <thead><tr><th>Cliente</th><th class="n">Monto</th><th class="n">Saldo</th><th class="n">Exigible</th><th>Próximo pago</th><th class="n">Atraso</th></tr></thead>
+      <tbody id="t-car"></tbody></table></div>
+    <p class="nota">La tasa del producto es provisional. Los buckets siguen días de atraso del pago más antiguo sin cubrir.</p>
+  </section>
+  <section id="v-cobranza" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">Avisos de cobranza de hoy</h2>
+      <button class="btn pri" id="enviar-avisos" type="button">Enviar avisos pendientes</button>
+    </div>
+    <p class="nota" id="cob-res" role="status" hidden></p>
+    <div class="card tabla"><table>
+      <thead><tr><th>Cliente</th><th>Aviso</th><th class="n">Monto</th><th>Mensaje</th><th>Envío</th></tr></thead>
+      <tbody id="t-cob"></tbody></table></div>
+    <p class="nota">Se envían de 9:00 a 20:00 (hora de Monterrey), un solo aviso por préstamo al día, solo al cliente. Mientras no haya proveedor de SMS o WhatsApp quedan como "Simulado". Los textos y el horario están pendientes de revisión legal.</p>
+    <p class="nota" id="cob-auto"></p>
+    <div class="row" style="justify-content:space-between;margin:24px 0 12px">
+      <h2 style="margin:0">Promesas de pago</h2>
+      <label class="muted">Mes <select id="prom-mes"></select></label>
+    </div>
+    <div id="prom-out"></div>
+    <p class="nota">Una promesa se cumple si el cliente paga el monto prometido entre el día que prometió y la fecha prometida. Si la cambia por otra antes de esa fecha cuenta como reemplazada y no entra en la tasa de cumplimiento.</p>
+  </section>
+  <section id="v-pld" hidden>
+    <h2>Reporte de PLD por trimestre</h2>
+    <form class="row card" id="pld-form" style="flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px">
+      <label class="muted">Trimestre<br><select id="pld-t"></select></label>
+      <label class="muted">Tipo de cambio FIX de Banxico (pesos por dólar)<br><input id="pld-tc" inputmode="decimal" placeholder="p. ej. 18.25" style="width:200px"></label>
+      <button class="btn pri">Generar</button><span class="err" id="pld-err"></span>
+    </form>
+    <div id="pld-out"></div>
+    <p class="nota">Borrador para el oficial de cumplimiento: el umbral (7,500 dólares en efectivo), qué pagos cuentan como efectivo y el formato de envío por SITI PLD están por confirmar. Las alertas son para revisar; no son reportes de operaciones inusuales.</p>
+  </section>
+  <section id="v-une" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">Aclaraciones, quejas y consultas (UNE)</h2>
+      <label class="muted">Ver <select id="une-f"><option value="abiertas">Abiertas</option><option value="respondida">Respondidas</option><option value="">Todas</option></select></label>
+    </div>
+    <div class="card tabla"><table>
+      <thead><tr><th>Folio</th><th>Cliente</th><th>Tipo y motivo</th><th>Estatus</th><th class="n">Plazo</th></tr></thead>
+      <tbody id="t-une"></tbody></table></div>
+    <p class="nota">Toca un folio para atenderlo o responderlo. El cliente ve la respuesta en la app, pero nunca las notas internas ni quién atendió. Mientras una aclaración sobre un préstamo esté abierta no se le mandan avisos de atraso. El plazo de 30 días naturales es provisional: falta confirmarlo con el abogado.</p>
+  </section>
+  <section id="v-auditoria" hidden>
+    <h2>Auditoría: quién hizo qué</h2>
+    <div class="card tabla"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th></tr></thead><tbody id="t-aud"></tbody></table></div>
+    <p class="nota">Se registran todas las acciones que cambian algo y las consultas de reportes. Solo el admin ve esta pestaña.</p>
+  </section>
+</main>
+
+<div id="det" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="det-tit">
+  <div class="row" style="justify-content:space-between"><h2 id="det-tit" style="margin:0">Préstamo</h2><button class="btn" id="det-cerrar">Cerrar</button></div>
+  <div id="det-cuerpo"></div>
+</div></div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const mx=c=>(c/100).toLocaleString("es-MX",{style:"currency",currency:"MXN"});
+  const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const f=s=>{if(!s) return "—"; const [y,m,d]=s.slice(0,10).split("-").map(Number); return d+" "+MES[m-1]+" "+y;};
+  const ss={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}};
+  let llave=ss.get("norti-llave");
+  async function api(method,path,body){
+    const r=await fetch(path,{method,headers:{"Content-Type":"application/json","X-Norti-Key":llave||""},body:body?JSON.stringify(body):undefined});
+    const j=await r.json(); if(r.status===403&&j.error==="No autorizado"){salir(); throw new Error("Llave incorrecta");} if(!r.ok) throw new Error(j.error||r.status); return j;
+  }
+  const EST={enviada:["warn","Nueva"],kyc_ok:["warn","Identidad ok"],en_revision:["warn","Por revisar"],aprobada:["ok","Aprobada"],rechazada:["bad","Rechazada"],firmada:["ok","Firmada"],dispersada:["ok","Dispersada"],borrador:["muted","Borrador"]};
+  const pill=(cl,tx)=>`<span class="pill ${cl}">${esc(tx)}</span>`;
+
+  // --- Solicitudes ---
+  const PEND=["enviada","kyc_ok","en_revision"];
+  const caja=id=>`<div class="decide" id="d-${esc(id)}"></div>`;
+  function filaAccion(s){
+    const info=`<span class="muted" style="font-size:12px">Pago ${mx(s.pagoEstimado)} · ingreso ${mx(s.ingresoMensual)}</span>`;
+    let btns="";
+    if(s.estatus==="en_revision") btns=`<button class="btn pri" data-accion="aprobar" data-id="${esc(s.id)}">Aprobar</button><button class="btn bad" data-accion="rechazar" data-id="${esc(s.id)}">Rechazar</button>`;
+    else if(s.estatusKyc!=="aprobado") btns=`<button class="btn pri" data-accion="kyc" data-id="${esc(s.id)}" data-cliente="${esc(s.clienteId)}">Validar identidad</button><button class="btn bad" data-accion="rechazar" data-id="${esc(s.id)}">Rechazar</button><span class="pill warn">Identidad pendiente</span>`;
+    else btns=`<button class="btn pri" data-accion="evaluar" data-id="${esc(s.id)}">Evaluar con buró</button><button class="btn bad" data-accion="rechazar" data-id="${esc(s.id)}">Rechazar</button><span class="pill ok">Identidad verificada</span>`;
+    return `<tr class="decide-row"><td colspan="6" style="cursor:default"><div class="row">${btns}${info}</div>${caja(s.id)}</td></tr>`;
+  }
+  async function cargarSol(){
+    const est=$("f-estatus").value; let lista=await api("GET","/internal/solicitudes"+(est&&est!=="pendientes"?"?estatus="+est:""));
+    if(est==="pendientes") lista=lista.filter(s=>PEND.includes(s.estatus));
+    $("t-sol").innerHTML=lista.length?lista.map(s=>{const [cl,tx]=EST[s.estatus]||["muted",s.estatus]; const rel=s.relacionPagoIngreso==null?"—":Math.round(s.relacionPagoIngreso*100)+"%";
+      return `<tr data-sol="${esc(s.id)}"><td><b>${esc(s.clienteNombre)}</b><div class="muted" style="font-size:12px">${f(s.creada)}${s.telefono?" · "+esc(s.telefono):""}</div></td><td class="n">${mx(s.monto)}</td><td class="n">${s.plazo} m</td><td class="n ${s.relacionPagoIngreso>0.3?"warn":""}">${rel}</td><td style="white-space:normal;max-width:280px">${esc(s.motivo||"—")}</td><td>${pill(cl,tx)}</td></tr>
+      ${PEND.includes(s.estatus)&&["analista","admin"].includes(rolActual)?filaAccion(s):""}`;}).join("")
+      :`<tr><td colspan="6" class="vacio">No hay solicitudes ${est==="pendientes"?"pendientes":est==="en_revision"?"por revisar":"con ese estatus"}.</td></tr>`;
+  }
+  const FORMS={
+    aprobar:()=>`<textarea data-nota placeholder="Motivo de la aprobación (queda en el expediente)"></textarea>`,
+    rechazar:()=>`<textarea data-nota placeholder="Motivo del rechazo (queda en el expediente; el cliente no lo ve)"></textarea>`,
+    kyc:()=>`<p class="muted" style="margin:0 0 6px">Mientras no hay proveedor de INE y selfie, revisa los documentos con el cliente (p. ej. por videollamada) y anota cómo lo hiciste.</p><textarea data-nota placeholder="Cómo verificaste la identidad (queda en el expediente)"></textarea>`,
+    evaluar:()=>`<p class="muted" style="margin:0 0 6px">Datos del reporte de buró y de la consulta en listas. El motor decide: aprobar, rechazar o mandar a revisión.</p>
+      <div class="row" style="flex-wrap:wrap;gap:10px"><label class="muted">Score de buró<br><input data-score inputmode="numeric" placeholder="Vacío = sin historial" style="width:170px"></label>
+      <label class="muted">Pagos mensuales de otras deudas ($)<br><input data-deuda inputmode="numeric" value="0" style="width:170px"></label>
+      <label class="muted">Antigüedad en el empleo (meses)<br><input data-ant inputmode="numeric" style="width:170px"></label>
+      <label class="row muted" style="gap:6px;align-self:end"><input type="checkbox" data-pld> Coincidencia en listas PLD</label></div>`,
+  };
+  const BOTON={aprobar:["pri","Confirmar aprobación"],rechazar:["bad","Confirmar rechazo"],kyc:["pri","Confirmar identidad"],evaluar:["pri","Evaluar"]};
+  let accion={};
+  let avisoT; const aviso=t=>{const el=$("aviso"); el.textContent=t; el.hidden=false; clearTimeout(avisoT); avisoT=setTimeout(()=>el.hidden=true,6000);};
+  const DEC={aprobada:"Aprobada por el motor",rechazada:"Rechazada por el motor",en_revision:"Enviada a revisión del analista"};
+  $("t-sol").addEventListener("click",async e=>{
+    const a=e.target.closest("[data-accion]"), conf=e.target.closest("[data-confirmar]"), can=e.target.closest("[data-cancelar]");
+    if(a){const id=a.dataset.id, k=a.dataset.accion; accion[id]={k,cliente:a.dataset.cliente}; const d=$("d-"+id);
+      d.innerHTML=FORMS[k]()+`<div class="row" style="margin-top:6px"><button class="btn ${BOTON[k][0]}" data-confirmar="${esc(id)}">${BOTON[k][1]}</button><button class="btn" data-cancelar="${esc(id)}">Cancelar</button><span class="err"></span></div>`;
+      d.classList.add("on"); (d.querySelector("textarea,input")||d).focus(); return;}
+    if(can){$("d-"+can.dataset.cancelar).classList.remove("on"); return;}
+    if(conf){const id=conf.dataset.confirmar, d=$("d-"+id), {k,cliente}=accion[id], q=sel=>d.querySelector(sel);
+      try{
+        if(k==="kyc") await api("POST",`/internal/clientes/${cliente}/kyc`,{nota:q("[data-nota]").value.trim()});
+        else if(k==="evaluar"){
+          const num=(sel,nombre)=>{const v=q(sel).value.replace(/[,\s$]/g,""); if(!/^\d+$/.test(v)) throw new Error("Escribe "+nombre+" (número)"); return +v;};
+          const sc=q("[data-score]").value.trim();
+          const r=await api("POST",`/internal/solicitudes/${id}/evaluar`,{scoreBuro:sc?num("[data-score]","el score"):null,deudaMensualActual:num("[data-deuda]","las otras deudas")*100,antiguedadEmpleoMeses:num("[data-ant]","la antigüedad"),enListasPLD:q("[data-pld]").checked});
+          aviso(DEC[r.solicitud.estatus]||r.solicitud.estatus);
+        }
+        else await api("POST",`/internal/solicitudes/${id}/${k}`,{nota:q("[data-nota]").value.trim()});
+        await cargarSol();
+      }catch(err){q(".err").textContent=err.message;}}
+  });
+  $("t-sol").addEventListener("input",e=>{const d=e.target.closest(".decide"); if(d) d.querySelector(".err").textContent="";});
+  $("f-estatus").addEventListener("change",()=>cargarSol().catch(()=>{}));
+
+  // --- Cartera ---
+  const BK=[["al_corriente","Al corriente",""],["1-29","1 a 29 días","r1"],["30-59","30 a 59 días","r2"],["60-89","60 a 89 días","r3"],["90+","90+ días (vencida)","r4"]];
+  let filtro="", cartera=[];
+  async function cargarCar(){
+    cartera=await api("GET","/internal/prestamos");
+    $("hoy").textContent=f(new Date().toISOString());
+    const total=cartera.reduce((a,p)=>a+p.saldoInsoluto,0);
+    $("tiles").innerHTML=`<button class="tile" data-b="" aria-pressed="${filtro===""}"><span>Toda la cartera</span><b>${mx(total)}</b><span>${cartera.length} préstamos</span></button>`+
+      BK.map(([k,tx,cl])=>{const g=cartera.filter(p=>p.bucket===k), s=g.reduce((a,p)=>a+p.saldoInsoluto,0);
+        return `<button class="tile ${cl}" data-b="${k}" aria-pressed="${filtro===k}"><span>${tx}</span><b>${mx(s)}</b><span>${g.length} préstamo${g.length===1?"":"s"}${total?" · "+Math.round(100*s/total)+"%":""}</span></button>`;}).join("");
+    const rows=cartera.filter(p=>!filtro||p.bucket===filtro);
+    $("t-car").innerHTML=rows.length?rows.map(p=>`<tr data-pr="${esc(p.id)}"><td><b>${esc(p.clienteNombre)}</b><div class="muted" style="font-size:12px">NRT-${esc(p.id.slice(0,8).toUpperCase())}</div></td><td class="n">${mx(p.monto)}</td><td class="n">${mx(p.saldoInsoluto)}</td><td class="n ${p.saldoExigible&&p.diasAtraso?"bad":""}">${mx(p.saldoExigible)}</td><td>${p.proximoPago?f(p.proximoPago.fecha)+" · "+mx(p.proximoPago.monto):"—"}</td><td class="n">${p.estatus==="liquidado"?pill("ok","Liquidado"):p.diasAtraso?pill(p.diasAtraso>=30?"bad":"warn",p.diasAtraso+" días"):pill("ok","Al día")}</td></tr>`).join("")
+      :`<tr><td colspan="6" class="vacio">Sin préstamos en este grupo.</td></tr>`;
+  }
+  $("tiles").addEventListener("click",e=>{const t=e.target.closest(".tile"); if(!t) return; filtro=t.dataset.b; cargarCar().catch(()=>{});});
+  $("t-car").addEventListener("click",e=>{const tr=e.target.closest("[data-pr]"); if(tr) abrir(tr.dataset.pr);});
+
+  // --- Detalle ---
+  const ESTC={pagada:["ok","Pagada"],pendiente:["muted","Pendiente"],parcial:["warn","Parcial"],vencida:["bad","Vencida"]};
+  const MET={spei:"SPEI",oxxo:"OXXO",domiciliacion:"Domiciliación"};
+  async function abrir(id){
+    const d=await api("GET","/internal/prestamos/"+id), p=d.prestamo, c=d.cliente||{};
+    $("det-tit").textContent=(c.nombre||"Préstamo")+" · NRT-"+id.slice(0,8).toUpperCase();
+    $("det-cuerpo").innerHTML=`<div class="muted">${esc(c.telefono||"")} · ${esc(c.email||"")} · CURP ${esc(c.curp||"")}</div>
+      <div class="kv"><div><span>Monto</span><b>${mx(p.monto)}</b></div><div><span>Saldo insoluto</span><b>${mx(p.saldoInsoluto)}</b></div><div><span>Exigible hoy</span><b class="${p.saldoExigible&&p.diasAtraso?"bad":""}">${mx(p.saldoExigible)}</b></div><div><span>Para liquidar hoy</span><b>${mx(p.montoLiquidacion)}</b></div><div><span>Atraso</span><b class="${p.diasAtraso?"bad":"ok"}">${p.diasAtraso} días</b></div><div><span>Tasa / CAT</span><b>${Math.round(p.tasaAnual*1000)/10}% · ${Math.round(p.cat*1000)/10}%</b></div></div>
+      <h2>Tabla de pagos</h2><div class="card tabla"><table><thead><tr><th>#</th><th>Fecha</th><th class="n">Capital</th><th class="n">Interés + IVA</th><th class="n">Total</th><th>Estatus</th></tr></thead><tbody>${
+        d.amortizacion.map(a=>{const [cl,tx]=ESTC[a.estatus]||["muted",a.estatus]; return `<tr style="cursor:default"><td>${a.numero}</td><td>${f(a.fecha)}</td><td class="n">${mx(a.capital)}</td><td class="n">${mx(a.interes+a.iva)}</td><td class="n">${mx(a.total)}</td><td>${pill(cl,tx)}</td></tr>`;}).join("")}</tbody></table></div>
+      <h2 style="margin-top:16px">Pagos recibidos</h2><div class="card tabla"><table><thead><tr><th>Fecha</th><th>Método</th><th>Folio / referencia</th><th class="n">Monto</th></tr></thead><tbody>${
+        d.pagos.length?d.pagos.map(x=>`<tr style="cursor:default"><td>${f(x.fecha)}</td><td>${MET[x.metodo]||esc(x.metodo)}</td><td>${esc(x.folio||x.referencia)}</td><td class="n">${mx(x.monto)}</td></tr>`).join(""):`<tr><td colspan="4" class="vacio">Sin pagos.</td></tr>`}</tbody></table></div>
+      <h2 style="margin-top:16px">Gestiones de cobranza</h2>
+      ${d.promesaVigente?`<p class="pill ok" style="display:inline-block">Promesa de pago vigente: ${mx(d.promesaVigente.monto)} el ${f(d.promesaVigente.fecha)} · no se mandan avisos de atraso hasta esa fecha</p>`:""}
+      ${["cobranza","admin"].includes(rolActual)&&p.estatus!=="liquidado"?`<form class="card" id="gest-form" data-pr="${esc(id)}" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
+        <div class="row" style="flex-wrap:wrap;gap:10px"><label class="muted">Canal<br><select data-g="canal"><option value="llamada">Llamada</option><option value="mensaje">Mensaje</option></select></label>
+        <label class="muted">Resultado<br><select data-g="resultado"><option value="contactado">Contactado</option><option value="no_contesta">No contesta</option><option value="promesa_pago">Promesa de pago</option><option value="numero_equivocado">Número equivocado</option></select></label>
+        <label class="muted" data-prom hidden>Fecha prometida<br><input type="date" data-g="pfecha"></label><label class="muted" data-prom hidden>Monto prometido ($)<br><input inputmode="decimal" data-g="pmonto" style="width:140px"></label></div>
+        <textarea data-g="nota" placeholder="Qué se habló (sin datos de terceros)"></textarea>
+        <div class="row"><button class="btn pri">Registrar gestión</button><span class="err" id="gest-err"></span></div></form>`:""}
+      <div class="card">${d.gestiones.map(g=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;gap:10px"><span>${pill(...(RES[g.resultado]||["muted",g.resultado]))} <b>${{llamada:"Llamada",mensaje:"Mensaje",app:"Desde la app"}[g.canal]||esc(g.canal)}</b> · ${esc(g.nota)}${g.promesa?` · promete ${mx(g.promesa.monto)} el ${f(g.promesa.fecha)}`:""}</span><span class="muted" style="white-space:nowrap">${esc(g.usuario)} · ${f(g.fecha)}</span></div>`).join("")||`<div class="vacio">Sin gestiones.</div>`}</div>
+      ${d.solicitud?`<h2 style="margin-top:16px">Expediente de la solicitud</h2><div class="card">${d.solicitud.timeline.map(t=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${pill(...(EST[t.estatus]||["muted",t.estatus]))} ${esc(t.nota||"")}</span><span class="muted">${f(t.fecha)}</span></div>`).join("")}</div>`:""}`;
+    $("det").hidden=false; $("det-cerrar").focus();
+  }
+  const RES={contactado:["ok","Contactado"],no_contesta:["muted","No contesta"],promesa_pago:["warn","Promesa"],numero_equivocado:["bad","Número equivocado"]};
+  $("det-cuerpo").addEventListener("change",e=>{if(e.target.dataset.g==="resultado") document.querySelectorAll("[data-prom]").forEach(x=>x.hidden=e.target.value!=="promesa_pago");});
+  $("det-cuerpo").addEventListener("submit",async e=>{const fm=e.target.closest("#gest-form"); if(!fm) return; e.preventDefault();
+    const v=k=>fm.querySelector(`[data-g="${k}"]`).value.trim(), res=v("resultado");
+    const body={canal:v("canal"),resultado:res,nota:v("nota")};
+    if(res==="promesa_pago") body.promesa={fecha:v("pfecha"),monto:Math.round(parseFloat(v("pmonto").replace(/[,$\s]/g,""))*100)};
+    try{await api("POST",`/internal/prestamos/${fm.dataset.pr}/gestiones`,body); await abrir(fm.dataset.pr);}catch(err){$("gest-err").textContent=err.message;}});
+  $("det-cerrar").addEventListener("click",()=>$("det").hidden=true);
+  $("det").addEventListener("click",e=>{if(e.target.id==="det") $("det").hidden=true;});
+  addEventListener("keydown",e=>{if(e.key==="Escape") $("det").hidden=true;});
+
+  // --- Cobranza ---
+  const PLT={recordatorio_3d:["muted","Recordatorio (3 días antes)"],vence_hoy:["warn","Vence hoy"],atraso_1d:["warn","1 día de atraso"],atraso_7d:["bad","7 días"],atraso_15d:["bad","15 días"],atraso_30d:["bad","30 días"],atraso_60d:["bad","60 días"]};
+  const ENV={enviado:["ok","Enviado"],simulado:["muted","Simulado"],fallido:["bad","Falló"]};
+  async function cargarCob(){
+    const l=await api("GET","/internal/cobranza/avisos");
+    $("t-cob").innerHTML=l.length?l.map(a=>{const [cl,tx]=PLT[a.plantilla]||["muted",a.plantilla]; const e=a.envio?ENV[a.envio.estatus]:null;
+      return `<tr style="cursor:default"><td><b>${esc(a.nombre)}</b><div class="muted" style="font-size:12px">${esc(a.telefono)} · cuota ${a.cuota}</div></td><td>${pill(cl,tx)}</td><td class="n">${mx(a.monto)}</td><td style="white-space:normal;max-width:420px;font-size:13px">${esc(a.mensaje)}</td><td>${e?pill(...e)+`<div class="muted" style="font-size:12px">${esc(a.envio.error||"")}</div>`:pill("muted","Pendiente")}</td></tr>`;}).join("")
+      :`<tr><td colspan="5" class="vacio">Hoy no toca ningún aviso.</td></tr>`;
+  }
+  const PROM={cumplida:["ok","Cumplida"],parcial:["warn","Parcial"],incumplida:["bad","Incumplida"],vigente:["muted","Vigente"],reemplazada:["muted","Reemplazada"]};
+  (()=>{const d=new Date(), o=[]; for(let i=0;i<6;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1); o.push(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}`);}
+    $("prom-mes").innerHTML=o.map(m=>`<option value="${m}">${MES[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("");})();
+  async function cargarProm(){const m=$("prom-mes").value, [y,mm]=m.split("-").map(Number), fin=new Date(Date.UTC(y,mm,0)).getUTCDate();
+    const r=await api("GET",`/internal/cobranza/promesas?desde=${m}-01&hasta=${m}-${fin}`), z=r.resumen;
+    $("prom-out").innerHTML=`<div class="tiles"><div class="tile"><span>Cumplimiento</span><b>${z.tasaCumplimiento===null?"—":z.tasaCumplimiento+"%"}</b><span>${z.cumplidas} de ${z.cumplidas+z.parciales+z.incumplidas} ya vencidas</span></div><div class="tile"><span>Prometido (vencidas)</span><b>${mx(z.montoPrometido)}</b><span>pagado ${mx(z.montoPagado)}</span></div><div class="tile"><span>Vigentes</span><b>${z.vigentes}</b><span>${z.reemplazadas} reemplazadas</span></div><div class="tile"><span>Por origen</span><b style="font-size:14px;line-height:1.5">${r.porOrigen.map(g=>`${esc(g.grupo)}: ${g.tasaCumplimiento===null?"—":g.tasaCumplimiento+"%"}`).join("<br>")||"—"}</b><span>&nbsp;</span></div></div>
+      <div class="card tabla"><table><thead><tr><th>Cliente</th><th>Prometió</th><th>Para el</th><th class="n">Prometido</th><th class="n">Pagado</th><th>Estado</th></tr></thead><tbody>${r.promesas.map(p=>`<tr style="cursor:default"><td><b>${esc(p.clienteNombre)}</b><div class="muted" style="font-size:12px">${esc(p.telefono)}</div></td><td>${f(p.hecha)}<div class="muted" style="font-size:12px">${p.canal==="app"?"Desde la app":esc(p.usuario)}</div></td><td>${f(p.fecha)}</td><td class="n">${mx(p.monto)}</td><td class="n">${mx(p.pagado)}</td><td>${pill(...PROM[p.estado])}</td></tr>`).join("")||`<tr><td colspan="6" class="vacio">Sin promesas con fecha en este mes.</td></tr>`}</tbody></table></div>`;}
+  $("prom-mes").addEventListener("change",()=>cargarProm().catch(err=>$("prom-out").textContent=err.message));
+  async function cargarAuto(){const a=await api("GET","/internal/cobranza/auto"), u=a.ultimaCorrida;
+    $("cob-auto").textContent=(a.activo?`Envío automático activo: todos los días a las ${a.hora}:00 (Monterrey).`:`Envío automático apagado (se prende con NORTI_COBRANZA_AUTO=1 cuando haya proveedor de mensajes).`)+(u?` Última corrida: ${f(u.fecha)}, ${u.error?u.error:`${u.resultado.enviados} enviados, ${u.resultado.simulados} simulados, ${u.resultado.fallidos} fallidos`}.`:"");}
+  $("enviar-avisos").addEventListener("click",async()=>{const el=$("cob-res"); el.hidden=false;
+    try{const r=await api("POST","/internal/cobranza/enviar"); el.textContent=`Enviados: ${r.enviados} · simulados: ${r.simulados} · ya enviados antes: ${r.yaEnviados} · fallidos: ${r.fallidos}`; await cargarCob();}
+    catch(err){el.textContent=err.message;}});
+
+  // --- PLD ---
+  (()=>{const d=new Date(); let y=d.getFullYear(), q=Math.floor(d.getMonth()/3)+1; const opts=[];
+    for(let i=0;i<6;i++){opts.push(`${y}-T${q}`); if(--q===0){q=4;y--;}}
+    $("pld-t").innerHTML=opts.map(t=>`<option>${t}</option>`).join("");})();
+  const TIPO={efectivo_fraccionado:"Efectivo fraccionado",liquidacion_temprana:"Liquidación temprana"};
+  $("pld-form").addEventListener("submit",async e=>{e.preventDefault(); $("pld-err").textContent="";
+    try{const r=await api("GET",`/internal/reportes/pld?trimestre=${encodeURIComponent($("pld-t").value)}&tipoCambio=${encodeURIComponent($("pld-tc").value.replace(",","."))}`);
+      const url=URL.createObjectURL(new Blob([r.csv],{type:"text/csv"}));
+      $("pld-out").innerHTML=`<div class="tiles"><div class="tile"><span>Periodo</span><b>${f(r.desde)} – ${f(r.hasta)}</b><span>umbral ${mx(r.umbralMxn)}</span></div><div class="tile"><span>Pagos del periodo</span><b>${r.resumen.operaciones}</b><span>${r.resumen.enEfectivo} en efectivo</span></div><div class="tile"><span>Operaciones relevantes</span><b>${r.resumen.relevantes}</b><span><a href="${url}" download="pld-relevantes-${esc(r.trimestre)}.csv">Descargar CSV</a></span></div><div class="tile"><span>Alertas para revisar</span><b>${r.resumen.alertas}</b><span>&nbsp;</span></div></div>
+        <h2>Operaciones relevantes</h2><div class="card tabla"><table><thead><tr><th>Cliente</th><th>Fecha</th><th>Instrumento</th><th class="n">Monto</th></tr></thead><tbody>${r.relevantes.map(o=>`<tr style="cursor:default"><td><b>${esc(o.nombre)}</b><div class="muted" style="font-size:12px">${esc(o.curp)}</div></td><td>${f(o.fecha)}</td><td>${esc(o.metodo)}</td><td class="n">${mx(o.monto)}</td></tr>`).join("")||`<tr><td colspan="4" class="vacio">Sin operaciones relevantes en el periodo.</td></tr>`}</tbody></table></div>
+        <h2 style="margin-top:16px">Alertas para revisión</h2><div class="card tabla"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Detalle</th></tr></thead><tbody>${r.alertas.map(a=>`<tr style="cursor:default"><td><b>${esc(a.nombre)}</b></td><td>${pill("warn",TIPO[a.tipo]||a.tipo)}</td><td style="white-space:normal">${esc(a.detalle)}</td></tr>`).join("")||`<tr><td colspan="3" class="vacio">Sin alertas en el periodo.</td></tr>`}</tbody></table></div>`;
+    }catch(err){$("pld-err").textContent=err.message;}});
+
+  // --- UNE ---
+  const UNE_T={aclaracion:"Aclaración",queja:"Queja",consulta:"Consulta"};
+  const UNE_E={recibida:["warn","Recibida"],en_atencion:["muted","En atención"],respondida:["ok","Respondida"]};
+  let uneLista=[];
+  async function cargarUne(){
+    uneLista=await api("GET","/internal/aclaraciones"+($("une-f").value?`?estatus=${$("une-f").value}`:""));
+    $("t-une").innerHTML=uneLista.length?uneLista.map(a=>{const d=a.diasRestantes, pl=a.estatus==="respondida"?`<span class="muted">—</span>`:`<b class="${d<0?"bad":d<=5?"warn":""}">${d<0?`Vencido hace ${-d} d`:`${d} días`}</b><div class="muted" style="font-size:12px">${f(a.fechaLimite)}</div>`;
+      return `<tr data-une="${esc(a.id)}"><td class="mono">${esc(a.folio)}<div class="muted" style="font-size:12px">${f(a.creada)}</div></td><td><b>${esc(a.clienteNombre)}</b><div class="muted" style="font-size:12px">${esc(a.telefono)}</div></td><td>${esc(UNE_T[a.tipo])}<div class="muted" style="font-size:12px">${esc(a.motivoTexto)}</div></td><td>${pill(...UNE_E[a.estatus])}</td><td class="n">${pl}</td></tr>`;}).join("")
+      :`<tr><td colspan="5" class="vacio">No hay folios ${$("une-f").value==="abiertas"?"abiertos":""}.</td></tr>`;
+  }
+  $("une-f").addEventListener("change",()=>cargarUne().catch(()=>{}));
+  $("t-une").addEventListener("click",e=>{const tr=e.target.closest("tr[data-une]"); if(!tr) return;
+    const sig=tr.nextElementSibling; if(sig&&sig.classList.contains("une-x")){sig.remove(); return;}
+    document.querySelectorAll(".une-x").forEach(x=>x.remove());
+    const a=uneLista.find(x=>x.id===tr.dataset.une); const ev=a.eventos.map(v=>`<li>${f(v.fecha)} · ${esc(UNE_E[v.estatus][1])}${v.usuario?` · ${esc(v.usuario)}`:""}${v.nota?`: ${esc(v.nota)}`:""}</li>`).join("");
+    const x=document.createElement("tr"); x.className="une-x";
+    x.innerHTML=`<td colspan="5" style="white-space:normal;cursor:default"><div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div><span class="muted">Lo que escribió el cliente${a.prestamoId?` (préstamo ${esc(a.prestamoId.slice(0,8))})`:""}:</span><br>${esc(a.descripcion)}</div>
+      <ul class="muted" style="margin:0;padding-left:18px;font-size:13px">${ev}</ul>
+      ${a.estatus==="respondida"?`<div><span class="muted">Respuesta enviada${a.procede===null?"":a.procede?" (procede)":" (no procede)"}:</span><br>${esc(a.respuesta)}</div>`:`
+      ${a.estatus==="recibida"?`<div class="row"><input id="une-nota" placeholder="Nota interna (qué vas a revisar)" style="flex:1;min-width:220px"><button class="btn" data-acc="atender" type="button">Pasar a atención</button></div>`:""}
+      <textarea id="une-resp" rows="3" placeholder="Respuesta para el cliente (la verá en la app)"></textarea>
+      <div class="row">${a.tipo!=="consulta"?`<label><input type="radio" name="une-p" value="1"> Procede</label><label><input type="radio" name="une-p" value="0"> No procede</label>`:""}
+        <button class="btn pri" data-acc="responder" type="button">Responder y cerrar</button></div>`}
+      <span class="err" id="une-err"></span></div></td>`;
+    tr.after(x);
+    x.addEventListener("input",()=>{const er=$("une-err"); if(er) er.textContent="";});
+    x.addEventListener("click",async ev2=>{const b=ev2.target.closest("[data-acc]"); if(!b) return;
+      try{ if(b.dataset.acc==="atender") await api("POST",`/internal/aclaraciones/${a.id}/atender`,{nota:$("une-nota").value});
+        else {const pr=x.querySelector("input[name=une-p]:checked"); await api("POST",`/internal/aclaraciones/${a.id}/responder`,{respuesta:$("une-resp").value,...(pr?{procede:pr.value==="1"}:{})});}
+        await cargarUne();
+      }catch(err){$("une-err").textContent=err.message;}});
+  });
+
+  // --- Navegación y sesión ---
+  async function cargarAud(){const l=await api("GET","/internal/auditoria");
+    $("t-aud").innerHTML=l.map(a=>`<tr style="cursor:default"><td>${f(a.fecha)} ${esc(a.fecha.slice(11,16))} UTC</td><td><b>${esc(a.usuario)}</b></td><td>${esc(a.rol)}</td><td class="mono" style="font-size:12px">${esc(a.metodo)} ${esc(a.ruta)}</td></tr>`).join("")||`<tr><td colspan="4" class="vacio">Sin acciones registradas.</td></tr>`;}
+  const VISTAS=["solicitudes","cartera","cobranza","pld","une","auditoria"];
+  let vista="solicitudes", puede=[], rolActual="";
+  function ver(v){if(!puede.includes(v)) v=puede[0]; vista=v; document.querySelectorAll("#tabs [data-t]").forEach(b=>{b.hidden=!puede.includes(b.dataset.t); b.setAttribute("aria-pressed",b.dataset.t===v);});
+    VISTAS.forEach(x=>$("v-"+x).hidden=x!==v); if(!v) return; ({cartera:cargarCar,cobranza:async()=>{await cargarCob(); cargarAuto().catch(()=>{}); cargarProm().catch(()=>{});},pld:async()=>{},une:cargarUne,auditoria:cargarAud}[v]||cargarSol)().catch(()=>{});}
+  $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]"); if(b) ver(b.dataset.t);});
+  function salir(){llave=null; puede=[]; ss.set("norti-llave",null); $("tabs").hidden=true; VISTAS.forEach(x=>$("v-"+x).hidden=true); $("login").hidden=false;}
+  $("salir").addEventListener("click",salir);
+  $("login").addEventListener("submit",async e=>{e.preventDefault(); llave=$("llave").value.trim(); $("login-err").textContent="";
+    try{await entrar(); ss.set("norti-llave",llave);}catch(err){$("login-err").textContent=/integración/.test(err.message)?err.message:"Llave incorrecta o servidor apagado"; $("login").hidden=false;}});
+  async function entrar(){const yo=await api("GET","/internal/yo"); puede=yo.puede; rolActual=yo.rol;
+    $("quien").textContent=yo.usuario+" · "+yo.rol; $("login").hidden=true; $("tabs").hidden=false;
+    if(!puede.length){salir(); throw new Error("Esta llave es de una integración, no de una persona.");} ver(vista);}
+  if(llave) entrar().catch(()=>salir()); else $("login").hidden=false;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "norti-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor de crédito y API interna de Norti (prototipo)",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts",
+    "demo": "node src/demo.ts",
+    "demo:api": "node --disable-warning=ExperimentalWarning src/demo-api.ts"
+  }
+}

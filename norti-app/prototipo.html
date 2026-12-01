@@ -1,0 +1,1050 @@
+<title>Norti App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: propuesta a la izquierda, teléfono glass navegable a la derecha; en celular se apilan con el teléfono primero.
+   La página sigue el tema del visor; el teléfono es siempre glass oscuro (decisión deliberada). */
+:root{
+  --bg:#EEF1F2; --surface:#FFFFFF; --ink:#0F2733; --muted:#5B6E77; --line:#D9E1E4; --sun:#E8962A;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  /* Teléfono glass, igual en ambos temas */
+  --g-night:#071A24; --g-text:#F3F7F8; --g-muted:rgba(232,242,246,.68);
+  --g-fill:rgba(255,255,255,.10); --g-fill-2:rgba(255,255,255,.18); --g-edge:rgba(255,255,255,.22);
+  --g-sun:#F7AE4A; --g-ok:#6FE0A8; --g-warn:#FFC978; --g-bad:#FF9C8A;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A161C; --surface:#11232C; --ink:#E7EEF0; --muted:#93A6AE; --line:#223A45; --sun:#F5B25A; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A161C; --surface:#11232C; --ink:#E7EEF0; --muted:#93A6AE; --line:#223A45; --sun:#F5B25A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* Propuesta */
+.brief{display:flex;flex-direction:column;gap:28px;min-width:0}
+.brief h1{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.brief h1 span{color:var(--sun)}
+.lede{font-size:17px;color:var(--muted);max-width:60ch;margin:8px 0 0}
+.brief h2{font-size:20px;font-weight:700;margin-bottom:10px}
+.brief ul{margin:0;padding-left:18px;display:grid;gap:6px;max-width:62ch}
+.brief li::marker{color:var(--sun)}
+.stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stack div{background:var(--surface);padding:14px 16px}
+.stack b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+.note{font-size:13px;color:var(--muted)}
+.new{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--sun);border:1px solid var(--sun);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+/* Teléfono */
+.stage{position:sticky;top:24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:100%;max-width:380px;height:780px;background:#03090C;border-radius:44px;padding:10px;box-shadow:0 30px 60px -30px rgba(3,15,22,.6)}
+.screen{position:relative;isolation:isolate;height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;color:var(--g-text);
+  background:
+    radial-gradient(120% 70% at 85% 8%, #F29A3B 0%, rgba(242,154,59,0) 45%),
+    radial-gradient(90% 60% at 0% 45%, #1F8A8A 0%, rgba(31,138,138,0) 55%),
+    radial-gradient(100% 70% at 100% 100%, #5B3FA0 0%, rgba(91,63,160,0) 55%),
+    linear-gradient(180deg,#0E3346 0%, var(--g-night) 100%)}
+.screen::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;z-index:-1;opacity:.22;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 160 L60 92 L104 116 L156 36 L184 68 L208 52 L240 88 L276 60 L330 120 L400 104 L400 160 Z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.statusbar{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.view{flex:1;overflow-y:auto;padding:8px 16px 18px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view>*{flex-shrink:0}
+
+.glass{background:var(--g-fill);border:1px solid var(--g-edge);border-radius:22px;padding:14px 16px;
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 10px 30px -18px rgba(0,0,0,.6)}
+.glass h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);margin:0 10px 12px;border-radius:24px;padding:6px 4px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--g-muted);text-decoration:none;padding:5px 2px;border-radius:16px}
+.tabbar a[aria-current="page"]{color:var(--g-text);background:var(--g-fill-2)}
+.tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--g-sun);outline-offset:2px}
+.caption{font-size:13px;color:var(--muted);text-align:center}
+
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--f-display);font-weight:800;font-size:24px;letter-spacing:-.03em}
+.logo i{font-style:normal;color:var(--g-sun)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--g-fill-2);border:1px solid var(--g-edge);display:grid;place-items:center;font-weight:700;font-size:14px}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--g-muted);font-weight:600}
+.big{font-family:var(--f-display);font-weight:800;font-size:34px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.15);margin:14px 0 6px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--g-sun);border-radius:6px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.sub{font-size:12px;color:var(--g-muted)}
+.title{font-family:var(--f-display);font-size:24px;font-weight:700;letter-spacing:-.01em}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{appearance:none;border:1px solid transparent;border-radius:16px;padding:13px 14px;font:600 15px var(--f-body);cursor:pointer;text-align:center;text-decoration:none;display:block}
+.btn.primary{background:var(--g-sun);color:#2A1804;box-shadow:0 8px 24px -10px rgba(247,174,74,.8)}
+.btn.ghost{background:var(--g-fill);border-color:var(--g-edge);color:var(--g-text);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn.full{width:100%}
+.list{display:flex;flex-direction:column}
+.list>.row{padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.list>.row:first-child{border-top:0;padding-top:2px}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.pill.ok{color:var(--g-ok)} .pill.next{color:var(--g-warn)} .pill.muted{color:var(--g-muted)}
+.cat{font-size:11px;color:var(--g-muted);line-height:1.45;margin:0}
+.mono{font-family:var(--f-mono);letter-spacing:.03em}
+
+input[type=range]{width:100%;accent-color:var(--g-sun)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--g-edge);background:var(--g-fill);color:var(--g-text);border-radius:999px;padding:7px 13px;font:600 14px var(--f-body);cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.chip[aria-pressed="true"]{background:var(--g-text);color:var(--g-night);border-color:var(--g-text)}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;gap:4px}
+.seg .chip{border-radius:12px;border:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.seg .chip[aria-pressed="true"]{background:var(--g-fill-2);color:var(--g-text)}
+
+/* Timeline */
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding-bottom:16px;position:relative}
+.tl li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:rgba(255,255,255,.18)}
+.tl li:last-child{padding-bottom:0}.tl li:last-child::before{display:none}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--g-edge);background:var(--g-fill);font-size:13px;font-weight:700;color:var(--g-muted)}
+.done .dot{background:var(--g-ok);border-color:var(--g-ok);color:#06281A}
+.now .dot{border-color:var(--g-sun);color:var(--g-sun)}
+.tl b{display:block;font-size:14px}
+
+/* Historial */
+details.loan{padding:0}
+details.loan summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+details.loan summary::-webkit-details-marker{display:none}
+details.loan .more{padding:0 16px 14px}
+details.loan[open] summary{border-bottom:1px solid rgba(255,255,255,.12)}
+.chev{transition:transform .2s} details[open] .chev{transform:rotate(180deg)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mini div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px}
+.mini b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+
+/* Tarjeta bancaria */
+.bank{position:relative;aspect-ratio:1.586;max-width:100%;border-radius:20px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 40px -20px rgba(0,0,0,.7)}
+.bank::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-50px;top:-60px;background:radial-gradient(circle,rgba(247,174,74,.55),rgba(247,174,74,0) 70%)}
+.chipcard{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#F4D58D,#C9A04A)}
+.bank .pan{font-family:var(--f-mono);font-size:19px;letter-spacing:.12em}
+.bank .meta{display:flex;justify-content:space-between;align-items:end;font-size:12px}
+.bank .net{font-family:var(--f-display);font-weight:800;font-size:18px;font-style:italic}
+
+/* Formulario */
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--g-muted);font-weight:600}
+.field input{background:rgba(255,255,255,.08);border:1px solid var(--g-edge);border-radius:12px;padding:11px 12px;color:var(--g-text);font:500 16px var(--f-mono);letter-spacing:.04em;width:100%}
+.field select,.field textarea{background:rgba(255,255,255,.08);border:1px solid var(--g-edge);border-radius:12px;padding:11px 12px;color:var(--g-text);font:500 15px var(--f-body);width:100%}.field select option{color:#0b1c26}.field textarea{min-height:96px;resize:vertical}
+.field input::placeholder{color:rgba(232,242,246,.4)}
+.field input[aria-invalid="true"]{border-color:var(--g-bad)}
+.err{font-size:12px;color:var(--g-bad);min-height:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.check input{accent-color:var(--g-sun);margin-top:3px}
+
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(255,255,255,.9);color:var(--g-night);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .24s ease-out}@keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+/* Línea que crece */
+.tiers{position:relative;height:8px;border-radius:8px;background:rgba(255,255,255,.15);margin:16px 0 8px}
+.tiers .fill{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--g-sun)}
+.tiers .tick{position:absolute;top:-3px;width:3px;height:14px;border-radius:2px;background:var(--g-text);opacity:.7}
+.tierlbl{display:flex;justify-content:space-between;font-size:11px;color:var(--g-muted);font-variant-numeric:tabular-nums}
+.lock{display:inline-flex;align-items:center;gap:4px}
+/* Plan de pago (hoja inferior) */
+.list>.docbtn{font:inherit;color:inherit;background:none;border:0;border-top:1px solid rgba(255,255,255,.12);padding:10px 0;width:100%;text-align:left;cursor:pointer}.list>.docbtn:focus-visible{outline:2px solid var(--g-sun);outline-offset:2px;border-radius:8px}
+.scrim{position:absolute;inset:0;background:rgba(3,12,18,.55);z-index:5;display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:78%;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 16px 24px;display:flex;flex-direction:column;gap:12px;
+  background:rgba(14,40,54,.82);border-top:1px solid var(--g-edge);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+.inst{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07)}
+.inst .n{width:30px;height:30px;border-radius:50%;border:1px solid var(--g-sun);color:var(--g-sun);display:grid;place-items:center;font-size:12px;font-weight:700}
+.x{width:32px;height:32px;border-radius:50%;border:1px solid var(--g-edge);background:var(--g-fill);color:var(--g-text);font-size:16px;cursor:pointer}
+/* Documentos para firmar */
+.doctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.doctabs .chip{white-space:nowrap;font-size:13px;padding:6px 11px}
+.doctabs .chip.ok::after{content:" ✓";color:var(--g-ok)}
+.paper{background:#FBFBF8;color:#1B2328;border-radius:14px;padding:16px 14px;font-size:11.5px;line-height:1.45;max-height:330px;overflow-y:auto;box-shadow:0 12px 30px -16px rgba(0,0,0,.7)}
+.paper h4{font:700 13px var(--f-body);text-align:center;margin:0 0 4px}
+.paper .org{font-size:10px;text-align:center;color:#5A666C;margin-bottom:10px}
+.paper .sec{background:#E9EDEE;font-weight:700;font-size:10.5px;letter-spacing:.03em;padding:4px 6px;margin:10px 0 6px;text-transform:uppercase}
+.paper table{width:100%;font-size:10px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.paper th,.paper td{border:1px solid #C9D1D4;padding:3px 4px;text-align:right}
+.paper th{font-size:9.5px;background:#F1F3F4;text-align:center}
+.paper td:first-child{text-align:center}
+.paper .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.paper .kv div{border:1px solid #C9D1D4;padding:5px 6px}
+.paper .kv b{display:block;font-size:9.5px;text-transform:uppercase;color:#5A666C;letter-spacing:.03em}
+.paper .big2{font-size:16px;font-weight:700}
+.paper p{margin:0 0 6px}
+.sign{background:#FBFBF8;border-radius:14px;position:relative;height:120px;touch-action:none}
+.sign canvas{width:100%;height:100%;display:block;border-radius:14px;cursor:crosshair}
+.sign span{position:absolute;left:12px;bottom:8px;font-size:11px;color:#6B777C;pointer-events:none}
+.sign button{position:absolute;right:8px;top:8px;border:0;background:#E9EDEE;color:#1B2328;border-radius:8px;font:600 11px var(--f-body);padding:4px 8px;cursor:pointer}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.bank{background:rgba(20,50,64,.85)}}
+</style>
+
+<div class="wrap">
+  <section class="brief" aria-label="Propuesta">
+    <div>
+      <div class="eyebrow">Prototipo v0.3 · App para clientes</div>
+      <h1>Norti, tu crédito <span>sin vueltas</span>.</h1>
+      <p class="lede">Recorrido de la app con estilo glass: simular y pedir un préstamo, seguir la solicitud, pagar, revisar tu historial y reembolsos, y administrar tu tarjeta. Los datos son de ejemplo y el teléfono de la derecha es navegable.</p>
+    </div>
+
+    <div>
+      <h2>Lo nuevo (v0.3 y v0.2)</h2>
+      <ul>
+        <li><b>Revisa y firma:</b> antes de enviar, el cliente abre la carátula, la tabla de pagos, el contrato y el pagaré, firma con el dedo y acepta. Los documentos se llenan con su simulación.</li>
+        <li><b>Plan de pago:</b> hoja con cada fecha y monto, desde el simulador.</li>
+        <li><b>Línea que crece:</b> niveles de $5k a $50k que se desbloquean pagando a tiempo.</li>
+        <li><b>Diseño glass:</b> paneles translúcidos sobre un fondo con el atardecer regio y la silueta del cerro.</li>
+        <li><b>Historial de préstamos:</b> tus préstamos vigentes y liquidados, con el detalle de cada uno.</li>
+        <li><b>Reembolsos:</b> pagos duplicados o saldos a favor, con su estado y a qué cuenta se devolvieron.</li>
+        <li><b>Tarjeta bancaria:</b> la tarjeta para domiciliar pagos, con opción de cambiarla desde la app.</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Alcance del MVP</h2>
+      <ul>
+        <li>Registro con celular, INE, selfie y CURP (verificación de identidad automática).</li>
+        <li>Simulador con pago mensual, total a pagar y CAT informativo, como pide la regulación.</li>
+        <li>Solicitud en línea con consulta a Buró autorizada por el cliente y firma electrónica del contrato.</li>
+        <li>Seguimiento de la solicitud paso a paso y depósito a la cuenta del cliente.</li>
+        <li>Saldo, historial, reembolsos, referencias SPEI y OXXO, domiciliación con tarjeta y recordatorios.</li>
+        <li>Ayuda: chat, Unidad Especializada de Atención (UNE) y datos de CONDUSEF.</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Stack propuesto</h2>
+      <div class="stack">
+        <div><b>App</b>React Native con Expo y TypeScript. Un solo código para iOS, Android y web.</div>
+        <div><b>Backend</b>La API del software interno de Norti (Node, PostgreSQL), con los mismos tipos de datos.</div>
+        <div><b>Identidad</b>Proveedor KYC mexicano (p. ej. Truora o Metamap) para INE, selfie y listas.</div>
+        <div><b>Pagos</b>SPEI vía STP, OXXO y tarjeta tokenizada vía Openpay o Conekta. Norti nunca guarda el número completo.</div>
+      </div>
+      <p class="note">Proveedores sugeridos como opciones, sin contratar ni cotizar todavía.</p>
+    </div>
+
+    <div>
+      <h2>Supuestos de este prototipo</h2>
+      <ul>
+        <li>Préstamos personales de $5,000 a $50,000 MXN, a 6, 9, 12, 18 o 24 meses.</li>
+        <li>Tasa fija ilustrativa de 55% anual sin IVA, más IVA de 16% sobre intereses y comisión por apertura de 2%.</li>
+      </ul>
+      <p class="note">Todo es ajustable cuando definas tu producto. Norti Financiera, S.A. de C.V., SOFOM, E.N.R. no requiere autorización de la SHCP para su constitución y operación y está sujeta a la supervisión de la CNBV únicamente en materia de PLD/FT.</p>
+    </div>
+  </section>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+
+        <!-- INICIO -->
+        <div class="view" id="v-inicio">
+          <div class="top"><div class="logo">norti<i>.</i></div><a class="avatar" href="#perfil" style="color:inherit;text-decoration:none" aria-label="Mi cuenta" data-iniciales>MG</a></div>
+          <div><div class="sub" id="i-hola">Hola, Mariana (cliente de ejemplo)</div><div class="title" id="i-titulo">Vas muy bien</div></div>
+          <div class="glass">
+            <div class="lbl">Saldo pendiente</div>
+            <div class="big" id="i-saldo">$19,710.04</div>
+            <div class="bar"><span id="i-bar" style="width:42%"></span></div>
+            <div class="row sub"><span id="i-avance">5 de 12 pagos</span><span id="i-prestamo">Préstamo de $30,000</span></div>
+          </div>
+          <div class="glass" id="i-atraso" hidden style="border-color:rgba(255,138,128,.55)">
+            <div class="row" style="align-items:flex-start;gap:10px"><div><div class="lbl" id="i-atraso-t">Tienes un pago vencido</div><div class="num" style="font-size:22px" id="i-atraso-m">$0</div></div><span class="pill" id="i-atraso-p" style="color:var(--g-bad)">Vencido</span></div>
+            <div class="sub" id="i-atraso-sub" style="margin:6px 0 10px">Pagar pronto evita más intereses moratorios.</div>
+            <div class="btns" id="i-atraso-btns"><a class="btn primary" href="#pagar">Pagar ahora</a><button class="btn ghost" type="button" id="i-prometer">No puedo hoy</button></div>
+          </div>
+          <div class="glass row">
+            <div><div class="sub">Próximo pago · se cobra a Visa ••7731</div><div class="num" style="font-size:20px" id="i-prox">$3,445.48</div></div><span class="pill next" id="i-prox-fecha">15 nov</span>
+          </div>
+          <div class="glass">
+            <div class="row"><div><div class="lbl">Tu línea Norti</div><div class="num" style="font-size:20px">$15,000 disponibles</div></div><span class="pill ok">Nivel 2</span></div>
+            <div class="tiers" aria-hidden="true"><span class="fill" style="width:30%"></span><span class="tick" style="left:10%"></span><span class="tick" style="left:30%"></span><span class="tick" style="left:60%"></span><span class="tick" style="left:calc(100% - 3px)"></span></div>
+            <div class="tierlbl"><span>$5k</span><span>$15k</span><span class="lock">🔒 $30k</span><span class="lock">🔒 $50k</span></div>
+            <div class="sub" style="margin-top:8px">Paga a tiempo 3 meses más y tu línea sube a $30,000, con la misma tasa o menor.</div>
+          </div>
+          <div class="btns">
+            <a class="btn primary" href="#pagar">Pagar</a>
+            <a class="btn ghost" href="#solicitar">Pedir otro</a>
+          </div>
+          <div class="glass">
+            <h3>Movimientos</h3>
+            <div class="list" id="i-movs">
+              <div class="row"><div>Reembolso pago duplicado<div class="sub">17 oct · a BBVA ••4821</div></div><span class="num" style="color:var(--g-ok)">+$3,445.48</span></div>
+              <div class="row"><div>Pago domiciliado<div class="sub">15 oct · Visa ••7731</div></div><span class="num">−$3,445.48</span></div>
+              <div class="row"><div>Pago SPEI<div class="sub">15 oct · duplicado</div></div><span class="num">−$3,445.48</span></div>
+            </div>
+          </div>
+          <div class="glass" id="i-msgs-box" hidden>
+            <h3>Mensajes de Norti</h3>
+            <div class="list" id="i-msgs"></div>
+            <div class="sub" style="margin-top:6px">Norti nunca te pide contraseñas ni códigos por mensaje, y nunca contacta a tus familiares ni a tu trabajo.</div>
+          </div>
+        </div>
+
+        <!-- SOLICITAR -->
+        <div class="view" id="v-solicitar" hidden>
+          <div class="row"><div class="title">¿Cuánto necesitas?</div><span class="pill muted" id="api-badge">Modo demo</span></div>
+          <div class="glass">
+            <div class="row"><span class="sub">Monto</span><span class="big" id="s-monto" style="font-size:28px">$20,000</span></div>
+            <label for="r-monto" style="position:absolute;left:-9999px">Monto del préstamo</label>
+            <input id="r-monto" type="range" min="5000" max="50000" step="1000" value="20000">
+            <div class="row sub"><span>$5,000</span><span>$50,000</span></div>
+          </div>
+          <div>
+            <div class="sub" style="margin-bottom:6px">Plazo</div>
+            <div class="chips" id="plazos">
+              <button class="chip" data-n="6" aria-pressed="false">6 meses</button>
+              <button class="chip" data-n="9" aria-pressed="false">9</button>
+              <button class="chip" data-n="12" aria-pressed="true">12</button>
+              <button class="chip" data-n="18" aria-pressed="false">18</button>
+              <button class="chip" data-n="24" aria-pressed="false">24</button>
+            </div>
+          </div>
+          <div class="glass">
+            <div class="list">
+              <div class="row"><span>Pago mensual</span><span class="num" id="s-pago" style="font-size:18px">—</span></div>
+              <div class="row"><span>Comisión por apertura</span><span class="num" id="s-com">—</span></div>
+              <div class="row"><span>Recibes en tu cuenta</span><span class="num" id="s-recibe">—</span></div>
+              <div class="row"><span>Total a pagar</span><span class="num" id="s-total">—</span></div>
+              <div class="row"><span>Depósito a</span><span class="num">BBVA ••4821</span></div>
+              <button class="row" id="open-plan" type="button" style="all:unset;display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.12);cursor:pointer"><span>Plan de pago</span><span style="color:var(--g-sun);font-weight:700">Ver fechas ›</span></button>
+            </div>
+          </div>
+          <p class="cat" id="s-cat">CAT promedio —</p>
+          <a class="btn primary full" href="#firmar">Siguiente: revisar y firmar</a>
+          <p class="cat" style="text-align:center">Te pediremos INE, una selfie y tu autorización para consultar Buró de Crédito.</p>
+        </div>
+
+        <!-- FIRMAR -->
+        <div class="view" id="v-firmar" hidden>
+          <div class="top"><a class="sub" href="#solicitar" style="color:var(--g-text);text-decoration:none;font-size:20px" aria-label="Regresar">‹</a><div class="title" style="font-size:20px">Revisa y firma</div><span style="width:12px"></span></div>
+          <div class="sub">Lee los 4 documentos. Cada uno se marca al abrirlo.</div>
+          <div class="doctabs" id="doctabs" role="tablist">
+            <button class="chip ok" data-d="caratula" aria-pressed="true">Carátula</button>
+            <button class="chip" data-d="tabla" aria-pressed="false">Tabla de pagos</button>
+            <button class="chip" data-d="contrato" aria-pressed="false">Contrato</button>
+            <button class="chip" data-d="pagare" aria-pressed="false">Pagaré</button>
+          </div>
+          <div class="paper" id="paper" tabindex="0" aria-live="polite"></div>
+          <div>
+            <div class="sub" style="margin-bottom:6px">Firma con tu dedo</div>
+            <div class="sign"><canvas id="sig" aria-label="Área de firma"></canvas><span>Firma aquí</span><button type="button" id="sig-clear">Borrar</button></div>
+          </div>
+          <label class="check" for="f-read"><input type="checkbox" id="f-read"> Leí la carátula, el contrato, la tabla de pagos y el pagaré, y acepto firmarlos de forma electrónica.</label>
+          <button class="btn primary full" id="send" type="button" disabled>Firmar y enviar solicitud</button>
+          <p class="cat" id="send-why" style="text-align:center">Abre los 4 documentos, firma y marca la casilla.</p>
+        </div>
+
+        <!-- ESTADO -->
+        <div class="view" id="v-estado" hidden>
+          <div><div class="sub" id="e-folio">Solicitud NRT-2611-0438</div><div class="title" id="e-titulo">Estamos revisando tu solicitud</div></div>
+          <div class="glass row"><div><div class="sub">Pediste</div><div class="num" style="font-size:20px" id="e-pediste">$20,000 a 12 meses</div></div><span class="pill next" id="e-pill">En revisión</span></div>
+          <div class="glass">
+            <ol class="tl" id="e-tl">
+              <li class="done"><span class="dot">✓</span><div><b>Solicitud enviada</b><span class="sub">Hoy, 10:02</span></div></li>
+              <li class="done"><span class="dot">✓</span><div><b>Identidad verificada</b><span class="sub">INE y selfie coinciden</span></div></li>
+              <li class="now"><span class="dot">3</span><div><b>Revisión de crédito</b><span class="sub">Consultando Buró. Suele tardar menos de 1 hora.</span></div></li>
+              <li><span class="dot">4</span><div><b>Firma tu contrato</b><span class="sub">Lo firmas desde la app con tu NIP.</span></div></li>
+              <li><span class="dot">5</span><div><b>Depósito a tu cuenta</b><span class="sub">Por SPEI, en minutos.</span></div></li>
+            </ol>
+          </div>
+          <p class="cat" id="e-motivo" hidden></p>
+          <a class="btn ghost full" href="#inicio">Volver al inicio</a>
+        </div>
+
+        <!-- PAGAR -->
+        <div class="view" id="v-pagar" hidden>
+          <div class="title">Pagar</div>
+          <div class="chips" id="montos">
+            <button class="chip" aria-pressed="true" data-m="3,445.48" data-c="cuota">Pago del mes</button>
+            <button class="chip" aria-pressed="false" data-m="19,710.04" data-c="liquidacion">Liquidar</button>
+          </div>
+          <div class="glass"><div class="sub">Vas a pagar</div><div class="big" id="p-monto" style="font-size:30px">$3,445.48</div><div class="sub" id="p-limite">Fecha límite: 15 de noviembre</div></div>
+          <div class="glass">
+            <div class="row"><div><h3 style="margin:0">Domiciliación</h3><div class="sub">Se cobra solo cada día 15</div></div><span class="pill ok">Activa</span></div>
+            <div class="row" style="margin-top:10px"><span class="mono num" data-card-short>Visa ••7731</span><a class="sub" href="#tarjeta" style="color:var(--g-sun);font-weight:700;text-decoration:none">Cambiar tarjeta</a></div>
+          </div>
+          <div class="glass">
+            <div class="row"><div><h3 style="margin:0">Transferencia SPEI</h3><div class="sub">CLABE Norti a tu nombre · STP</div></div><button class="btn ghost" style="padding:6px 10px;font-size:12px" data-copy="646180123456789012" id="c-spei">Copiar</button></div>
+            <div class="mono num" style="margin-top:6px" id="r-spei">646180 1234 5678 9012</div>
+          </div>
+          <div class="glass">
+            <div class="row"><div><h3 style="margin:0">Efectivo en OXXO</h3><div class="sub">Muestra esta referencia en caja</div></div><button class="btn ghost" style="padding:6px 10px;font-size:12px" data-copy="93000438771205" id="c-oxxo">Copiar</button></div>
+            <div class="mono num" style="margin-top:6px" id="r-oxxo">9300 0438 7712 05</div>
+          </div>
+        </div>
+
+        <!-- HISTORIAL -->
+        <div class="view" id="v-historial" hidden>
+          <div class="title">Historial</div>
+          <div class="seg glass" id="seg" role="group" aria-label="Tipo de historial">
+            <button class="chip" data-t="prestamos" aria-pressed="true">Préstamos</button>
+            <button class="chip" data-t="reembolsos" aria-pressed="false">Reembolsos</button>
+          </div>
+
+          <div id="h-prestamos" style="display:flex;flex-direction:column;gap:12px">
+            <div class="row sub"><span>3 préstamos · $53,000 en total</span><span>2 liquidados</span></div>
+            <details class="glass loan" open>
+              <summary><span class="num" style="font-size:17px">$30,000 · 12 meses</span><span class="pill next">Vigente</span><span class="sub">NRT-2606-0112 · desde 12 jun 2026</span><span class="sub chev">⌄</span></summary>
+              <div class="more">
+                <div class="bar" style="margin-top:4px"><span style="width:42%"></span></div>
+                <div class="sub">5 de 12 pagos hechos, todos a tiempo</div>
+                <div class="mini"><div><span class="sub">Pagado</span><b>$17,227</b></div><div><span class="sub">Saldo</span><b>$19,710</b></div><div><span class="sub">Tasa</span><b>55%</b></div></div>
+              </div>
+            </details>
+            <details class="glass loan">
+              <summary><span class="num" style="font-size:17px">$15,000 · 6 meses</span><span class="pill ok">Liquidado</span><span class="sub">NRT-2509-0087 · sep 2025 a feb 2026</span><span class="sub chev">⌄</span></summary>
+              <div class="more">
+                <div class="sub">6 de 6 pagos. Liquidado el 14 feb 2026.</div>
+                <div class="mini"><div><span class="sub">Pagaste</span><b>$18,690</b></div><div><span class="sub">Atrasos</span><b>0</b></div><div><span class="sub">Constancia</span><b>PDF</b></div></div>
+              </div>
+            </details>
+            <details class="glass loan">
+              <summary><span class="num" style="font-size:17px">$8,000 · 6 meses</span><span class="pill ok">Liquidado</span><span class="sub">NRT-2502-0031 · feb a jul 2025</span><span class="sub chev">⌄</span></summary>
+              <div class="more">
+                <div class="sub">Liquidado antes de tiempo el 30 jun 2025. Te ahorraste $412 de intereses.</div>
+                <div class="mini"><div><span class="sub">Pagaste</span><b>$9,488</b></div><div><span class="sub">Atrasos</span><b>0</b></div><div><span class="sub">Constancia</span><b>PDF</b></div></div>
+              </div>
+            </details>
+          </div>
+
+          <div id="h-reembolsos" hidden style="display:flex;flex-direction:column;gap:12px">
+            <div class="glass row"><div><div class="sub">Reembolsado este año</div><div class="num" style="font-size:22px">$3,657.78</div></div><span class="pill muted">2 de 3</span></div>
+            <div class="glass">
+              <div class="list">
+                <div class="row"><div>Pago duplicado<div class="sub">Pagaste por SPEI y domiciliación el 15 oct<br>Devuelto a BBVA ••4821 el 17 oct</div></div><div style="text-align:right"><div class="num">$3,445.48</div><span class="pill ok">Reembolsado</span></div></div>
+                <div class="row"><div>Saldo a favor<div class="sub">Liquidación anticipada NRT-2502-0031<br>Devuelto a BBVA ••4821 el 2 jul 2025</div></div><div style="text-align:right"><div class="num">$212.30</div><span class="pill ok">Reembolsado</span></div></div>
+                <div class="row"><div>Cargo no reconocido<div class="sub">Visa ••7731 · 3 nov<br>Lo revisamos en máx. 3 días hábiles</div></div><div style="text-align:right"><div class="num">$89.00</div><span class="pill next">En proceso</span></div></div>
+              </div>
+            </div>
+            <a class="btn ghost full" href="#reembolso-ayuda" data-toast="Abriría el chat con el folio del pago">Pedir un reembolso</a>
+            <p class="cat">Si pagas de más, te devolvemos la diferencia a tu cuenta registrada. Si no estás de acuerdo con la respuesta, puedes acudir a la UNE o a CONDUSEF.</p>
+          </div>
+        </div>
+
+        <!-- TARJETA -->
+        <div class="view" id="v-tarjeta" hidden>
+          <div class="top"><div class="title">Mi tarjeta</div><a class="sub" href="#perfil" style="color:var(--g-sun);font-weight:700;text-decoration:none">Listo</a></div>
+          <div class="bank" aria-label="Tarjeta registrada">
+            <div class="row" style="position:relative;z-index:1"><div class="chipcard"></div><span class="sub">Débito</span></div>
+            <div class="pan" id="c-pan">•••• •••• •••• 7731</div>
+            <div class="meta"><div><div class="lbl" style="font-size:9px">Titular</div><span id="c-name">MARIANA GONZÁLEZ</span></div><div><div class="lbl" style="font-size:9px">Vence</div><span id="c-exp" class="mono">08/29</span></div><span class="net" id="c-net">VISA</span></div>
+          </div>
+          <div class="glass list">
+            <div class="row"><span class="sub">Uso</span><span>Domiciliación de pagos</span></div>
+            <div class="row"><span class="sub">Banco</span><span id="c-bank">BBVA México</span></div>
+          </div>
+          <button class="btn primary full" id="edit-card" type="button">Modificar tarjeta</button>
+
+          <form class="glass" id="card-form" hidden novalidate style="display:flex;flex-direction:column;gap:12px">
+            <h3 style="margin:0">Nueva tarjeta de débito</h3>
+            <p class="cat">Prototipo: no escribas una tarjeta real. Puedes probar con 4111 1111 1111 1111.</p>
+            <div class="field"><label for="f-num">Número de tarjeta</label><input id="f-num" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="19"><span class="err" id="e-num"></span></div>
+            <div class="field"><label for="f-name">Nombre como aparece en la tarjeta</label><input id="f-name" autocomplete="off" placeholder="MARIANA GONZÁLEZ" style="font-family:var(--f-body)"><span class="err" id="e-name"></span></div>
+            <div class="grid2">
+              <div class="field"><label for="f-exp">Vence (MM/AA)</label><input id="f-exp" inputmode="numeric" autocomplete="off" placeholder="MM/AA" maxlength="5"><span class="err" id="e-exp"></span></div>
+              <div class="field"><label for="f-cvv">CVV</label><input id="f-cvv" inputmode="numeric" autocomplete="off" placeholder="•••" maxlength="4" type="password"><span class="err" id="e-cvv"></span></div>
+            </div>
+            <label class="check" for="f-ok"><input type="checkbox" id="f-ok" checked> Autorizo a Norti a domiciliar mis pagos a esta tarjeta.</label>
+            <div class="btns"><button class="btn ghost" type="button" id="cancel-card">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div>
+          </form>
+          <p class="cat">Norti solo guarda los últimos 4 dígitos. El número completo lo resguarda el procesador de pagos.</p>
+        </div>
+
+        <!-- PERFIL -->
+        <div class="view" id="v-perfil" hidden>
+          <div class="top"><div class="title">Mi cuenta</div><div class="avatar">MG</div></div>
+          <div class="glass list">
+            <div class="row"><span id="p-nombre">Mariana González</span><span class="pill ok">Verificada</span></div>
+            <div class="row"><span class="sub">Celular</span><span class="num" id="p-cel">81 •••• 2290</span></div>
+            <div class="row"><span class="sub">Cuenta de depósito</span><span class="num">BBVA ••4821</span></div>
+          </div>
+          <label class="glass row" id="p-avisos-box" hidden style="gap:12px;cursor:pointer">
+            <div><div style="font-weight:600">Recordatorios de pago</div><div class="sub">Te avisamos 3 días antes y el día que vence. Si te atrasas, siempre te avisamos.</div></div>
+            <input type="checkbox" id="p-avisos" role="switch" style="width:22px;height:22px;accent-color:var(--g-sun);flex:none">
+          </label>
+          <a class="glass row" href="#tarjeta" style="color:inherit;text-decoration:none">
+            <div><div class="sub">Tarjeta para pagos</div><div class="num mono" data-card-short>Visa ••7731</div></div><span class="sub" style="color:var(--g-sun);font-weight:700">Ver o cambiar ›</span>
+          </a>
+          <div class="glass list">
+            <h3>Documentos</h3>
+            <button class="row docbtn" type="button" data-doc="caratula"><span>Contrato y tabla de pagos</span><span class="sub">Ver ›</span></button>
+            <button class="row docbtn" type="button" data-doc="estado"><span>Estados de cuenta</span><span class="sub">Mensual ›</span></button>
+          </div>
+          <div class="glass">
+            <h3>¿Necesitas ayuda?</h3>
+            <div class="sub">Chat en la app de 8:00 a 20:00. Unidad Especializada de Atención (UNE): une@norti.mx. CONDUSEF: 55 5340 0999 · condusef.gob.mx</div>
+            <button class="btn ghost full" id="une-abrir" type="button" hidden style="margin-top:12px">Abrir aclaración o queja</button>
+          </div>
+          <div class="glass list" id="une-box" hidden>
+            <h3>Mis folios</h3>
+            <div id="une-lista"></div>
+          </div>
+          <button class="btn ghost full" id="salir" type="button" hidden>Cerrar sesión</button>
+          <p class="cat">Datos de contacto de Norti de ejemplo. El teléfono de CONDUSEF es el oficial.</p>
+        </div>
+
+        <!-- ENTRAR (solo con la API conectada) -->
+        <div class="view" id="v-entrar" hidden>
+          <div class="top"><div class="logo">norti<i>.</i></div><span class="pill ok">Datos en vivo</span></div>
+          <div><div class="title">Entra con tu celular</div><div class="sub">Te mandamos un código por SMS. Sin contraseñas.</div></div>
+          <form class="glass" id="login" novalidate style="display:flex;flex-direction:column;gap:12px">
+            <div class="field"><label for="f-tel">Celular (10 dígitos)</label><input id="f-tel" inputmode="tel" autocomplete="tel-national" placeholder="81 0000 0000" maxlength="14"><span class="err" id="e-tel"></span></div>
+            <div class="field" id="otp-box" hidden><label for="f-otp">Código de 6 dígitos</label><input id="f-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6"><span class="err" id="e-otp"></span></div>
+            <p class="cat" id="otp-dev" hidden></p>
+            <button class="btn primary full" id="login-btn" type="submit">Enviarme el código</button>
+          </form>
+          <p class="cat">Servidor de prueba: entra con 8100002290 (cliente de ejemplo creada con <span class="mono">npm run demo:api</span>).</p>
+        </div>
+
+        <!-- REGISTRO (solo con la API conectada, cuando el celular aún no tiene cuenta) -->
+        <div class="view" id="v-registro" hidden>
+          <div class="top"><div class="logo">norti<i>.</i></div><span class="pill next">Paso 1 de 2</span></div>
+          <div><div class="title">Cuéntanos quién eres</div><div class="sub">Lo necesitamos una sola vez para prestarte. Escribe tus datos como aparecen en tu INE.</div></div>
+          <form class="glass" id="registro" novalidate style="display:flex;flex-direction:column;gap:12px">
+            <div class="field"><label for="f-rnombre">Nombre completo</label><input id="f-rnombre" autocomplete="name" placeholder="Nombre y apellidos" maxlength="80" style="font-family:inherit;letter-spacing:0"><span class="err" id="e-rnombre"></span></div>
+            <div class="field"><label for="f-rcurp">CURP (18 caracteres)</label><input id="f-rcurp" autocapitalize="characters" spellcheck="false" placeholder="AAAA000000HNLAAA00" maxlength="18"><span class="err" id="e-rcurp"></span><span class="cat" id="r-curp-ok" hidden></span></div>
+            <div class="field"><label for="f-remail">Correo electrónico</label><input id="f-remail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" maxlength="80" style="font-family:inherit;letter-spacing:0"><span class="err" id="e-remail"></span></div>
+            <div class="field"><label for="f-ringreso">Ingreso mensual neto (pesos)</label><input id="f-ringreso" inputmode="numeric" placeholder="15,000" maxlength="12"><span class="err" id="e-ringreso"></span></div>
+            <label class="check"><input type="checkbox" id="f-raviso"><span>Leí y acepto el <b>aviso de privacidad</b> de Norti para usar mis datos en mi solicitud de crédito.</span></label>
+            <span class="err" id="e-raviso"></span>
+            <button class="btn primary full" id="reg-btn" type="submit">Crear mi cuenta</button>
+          </form>
+          <p class="cat">Después validamos tu INE y una selfie (lo agregamos en la siguiente versión). El aviso de privacidad definitivo está pendiente de revisión legal.</p>
+        </div>
+
+        <nav class="tabbar glass" aria-label="Secciones de la app">
+          <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+          <a href="#solicitar" data-v="solicitar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Solicitar</a>
+          <a href="#pagar" data-v="pagar"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Pagar</a>
+          <a href="#historial" data-v="historial"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Historial</a>
+          <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Cuenta</a>
+        </nav>
+        <div class="scrim" id="docs" hidden>
+          <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="docs-t" style="max-height:88%">
+            <div class="row"><div class="title" id="docs-t" style="font-size:20px">Estados de cuenta</div><button class="x" id="close-docs" type="button" aria-label="Cerrar">✕</button></div>
+            <div class="chips" id="docs-per" role="group" aria-label="Mes"></div>
+            <div id="docs-paper" style="background:#FBFBF8;border-radius:12px;min-height:200px"></div>
+          </div>
+        </div>
+        <div class="scrim" id="une" hidden>
+          <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="une-t" style="max-height:92%;overflow:auto">
+            <div class="row"><div class="title" id="une-t" style="font-size:20px">Aclaraciones y quejas</div><button class="x" id="close-une" type="button" aria-label="Cerrar">✕</button></div>
+            <div class="sub">Te damos un folio y te respondemos aquí a más tardar en 30 días. Si es una aclaración sobre tu préstamo, no te mandamos avisos de atraso mientras la revisamos.</div>
+            <div class="chips" id="une-tipo" role="group" aria-label="Tipo">
+              <button class="chip" type="button" data-t="aclaracion" aria-pressed="true">Aclaración</button><button class="chip" type="button" data-t="queja" aria-pressed="false">Queja</button><button class="chip" type="button" data-t="consulta" aria-pressed="false">Consulta</button>
+            </div>
+            <div class="field"><label for="f-umotivo">Motivo</label><select id="f-umotivo">
+              <option value="">Elige uno</option><option value="cargo_no_reconocido">Cargo o comisión que no reconozco</option><option value="pago_no_aplicado">Hice un pago y no se ve aplicado</option><option value="cobranza_indebida">Trato o contacto de cobranza indebido</option><option value="datos_personales">Uso de mis datos personales</option><option value="contrato">Condiciones de mi contrato</option><option value="otro">Otro</option>
+            </select><span class="err" id="e-umotivo"></span></div>
+            <label class="check" id="une-pr-box" hidden><input type="checkbox" id="f-uprestamo" checked><span id="une-pr-txt">Es sobre mi préstamo actual</span></label>
+            <div class="field"><label for="f-udesc">¿Qué pasó?</label><textarea id="f-udesc" maxlength="2000" placeholder="Cuéntanos con fechas y montos si los tienes"></textarea><span class="err" id="e-udesc"></span></div>
+            <button class="btn primary full" id="une-ok" type="button">Enviar y recibir folio</button>
+            <p class="cat">Si no quedas conforme con la respuesta, puedes acudir a CONDUSEF. El plazo de respuesta está pendiente de revisión legal.</p>
+          </div>
+        </div>
+        <div class="scrim" id="promesa" hidden>
+          <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="prom-t">
+            <div class="row"><div class="title" id="prom-t" style="font-size:20px">¿Cuándo puedes pagar?</div><button class="x" id="close-prom" type="button" aria-label="Cerrar">✕</button></div>
+            <div class="sub">Elige un día de los próximos 7. Mientras tanto no te mandaremos avisos de atraso. Los intereses moratorios siguen corriendo hasta que pagues.</div>
+            <div class="chips" id="prom-dias" role="group" aria-label="Día de pago"></div>
+            <div class="field"><label for="f-pmonto">¿Cuánto vas a pagar? (pesos)</label><input id="f-pmonto" inputmode="decimal"><span class="err" id="e-pmonto"></span></div>
+            <button class="btn primary full" id="prom-ok" type="button">Prometer este pago</button>
+          </div>
+        </div>
+        <div class="scrim" id="plan" hidden>
+          <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="plan-t">
+            <div class="row"><div class="title" id="plan-t" style="font-size:20px">Plan de pago</div><button class="x" id="close-plan" type="button" aria-label="Cerrar">✕</button></div>
+            <div class="glass" style="border-radius:16px">
+              <div class="row"><span>Monto del préstamo</span><span class="num" id="pl-monto" style="font-size:18px">—</span></div>
+              <div class="row sub" style="margin-top:6px"><span>Comisión por apertura</span><span class="num" id="pl-com">—</span></div>
+              <div class="row sub"><span>Recibes en BBVA ••4821</span><span class="num" id="pl-recibe">—</span></div>
+            </div>
+            <div class="row"><span>Total a pagar</span><span class="num" id="pl-total" style="color:var(--g-sun);font-size:20px">—</span></div>
+            <div id="pl-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+        <div class="toast" id="toast" hidden>Copiado</div>
+      </div>
+    </div>
+    <div class="caption">Toca las pestañas y botones para navegar.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const views=["entrar","registro","inicio","solicitar","firmar","estado","pagar","historial","tarjeta","perfil"];
+  const tabOf={entrar:"inicio",registro:"inicio",estado:"solicitar",firmar:"solicitar",tarjeta:"perfil"};
+  function show(){
+    let v=(location.hash||"#inicio").slice(1); if(!views.includes(v)) return;
+    if(window.nortiGate){const g=window.nortiGate(v); if(g&&g!==v){location.hash="#"+g; return;}}
+    views.forEach(x=>$("v-"+x).hidden = x!==v);
+    const tab=tabOf[v]||v;
+    document.querySelectorAll(".tabbar a").forEach(a=>{ if(a.dataset.v===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  }
+  addEventListener("hashchange",show); if(!views.includes((location.hash||"").slice(1))) $("v-inicio").hidden=false; show();
+
+  const toast=$("toast"); let tt;
+  function say(msg){toast.textContent=msg; toast.hidden=false; clearTimeout(tt); tt=setTimeout(()=>toast.hidden=true,1600);}
+
+  // Simulador: 55% anual sin IVA, IVA 16% sobre intereses, comisión 2%
+  const TASA=0.55/12, IVA=0.16, COM=0.02;
+  const mx=n=>"$"+n.toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pmt=(P,r,n)=>P*r/(1-Math.pow(1+r,-n));
+  const comCI=P=>P*COM*(1+IVA);            // comisión por apertura con IVA, como la calcula norti-core
+  const recibe=P=>P-comCI(P);
+  function cat(P,n){const neto=P*(1-COM), pago=pmt(P,TASA,n); let lo=0,hi=1;
+    for(let k=0;k<80;k++){const m=(lo+hi)/2; const pv=pago*(1-Math.pow(1+m,-n))/m; pv>neto?lo=m:hi=m;}
+    return Math.pow(1+lo,12)-1;}
+  let plazo=12; const r=$("r-monto");
+  function sim(){
+    const P=+r.value, pago=pmt(P,TASA*(1+IVA),plazo);
+    $("s-monto").textContent="$"+P.toLocaleString("es-MX");
+    $("s-pago").textContent=mx(pago); $("s-com").textContent=mx(comCI(P));
+    $("s-recibe").textContent=mx(recibe(P)); $("s-total").textContent=mx(pago*plazo);
+    $("s-cat").textContent="CAT promedio "+(cat(P,plazo)*100).toFixed(1)+"% sin IVA. Para fines informativos y de comparación. Tasa de interés fija anual 55.0% sin IVA. Ejemplo ilustrativo calculado el 4 de noviembre de 2026; no es una oferta de crédito.";
+  }
+  // --- Conexión con norti-core (API) ---
+  // Abre el prototipo con ?api=http://localhost:3000 para usar la API real; sin ella (o si no responde) calcula localmente.
+  const API=(()=>{try{const q=new URLSearchParams(location.search).get("api"); if(q!==null){q?localStorage.setItem("norti-api",q):localStorage.removeItem("norti-api"); return q.replace(/\/$/,"");} return localStorage.getItem("norti-api")||"";}catch{return "";}})();
+  const api=async(method,path,body)=>{const res=await fetch(API+path,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+    const j=await res.json(); if(!res.ok) throw new Error(j.error||res.status); return j;};
+  const badge=$("api-badge");
+  function setLive(on,msg){if(!badge) return; badge.textContent=on?"Datos en vivo":"Modo demo"; badge.className="pill "+(on?"ok":"muted"); badge.title=msg||"";}
+  let live=null, liveSeq=0, liveT;   // live = última simulación de la API {monto, plazo, ...}
+  const fecha=s=>{const [y,m,d]=s.split("-").map(Number); return {corta:String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")+"/"+String(y).slice(2), larga:d+" "+MES[m-1]+" "+y};};
+  function liveRows(){ // tabla de la API en el formato que usa el prototipo (pesos)
+    if(!live||live.monto!==+r.value*100||live.plazo!==plazo) return null;
+    let saldo=live.monto/100;
+    return live.tabla.map(c=>{const f=fecha(c.fecha), row={k:c.numero,fecha:f.corta,fechaLarga:f.larga,saldo,cap:c.capital/100,i:c.interes/100,iva:c.iva/100,total:c.total/100}; saldo-=c.capital/100; return row;});
+  }
+  function simLive(){
+    if(!API){setLive(false,"Sin servidor: cálculo local"); return;}
+    clearTimeout(liveT); const seq=++liveSeq, P=+r.value, n=plazo;
+    liveT=setTimeout(async()=>{
+      try{
+        const s=await api("POST","/api/simulaciones",{productoId:"personal-v1",monto:P*100,plazo:n,frecuencia:"mensual"});
+        if(seq!==liveSeq) return; live=s;
+        $("s-pago").textContent=mx(s.pago/100); $("s-com").textContent=mx(s.comisionApertura/100);
+        $("s-recibe").textContent=mx(s.montoDispersado/100); $("s-total").textContent=mx(s.totalAPagar/100);
+        $("s-cat").textContent="CAT promedio "+(s.cat*100).toFixed(1)+"% sin IVA. Para fines informativos y de comparación. Tasa de interés fija anual "+(s.tasaAnual*100).toFixed(1)+"% sin IVA (provisional). Calculado hoy por el servidor de Norti; no es una oferta de crédito.";
+        setLive(true,API);
+      }catch(e){ if(seq===liveSeq){live=null; setLive(false,"La API no respondió: cálculo local");} }
+    },250);
+  }
+  const sim0=sim; sim=function(){sim0(); simLive();};
+  r.addEventListener("input",sim);
+  $("plazos").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return;
+    plazo=+b.dataset.n; document.querySelectorAll("#plazos .chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); sim();});
+  sim();
+
+  $("montos").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return;
+    document.querySelectorAll("#montos .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
+    $("p-monto").textContent="$"+b.dataset.m;});
+
+  document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",()=>{
+    const done=()=>say("Copiado");
+    try{ navigator.clipboard.writeText(btn.dataset.copy).then(done,done);}catch(e){done();}
+  }));
+  document.querySelectorAll("[data-toast]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault(); say(a.dataset.toast);}));
+
+  // Historial: préstamos / reembolsos
+  $("seg").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return;
+    document.querySelectorAll("#seg .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
+    $("h-prestamos").hidden=b.dataset.t!=="prestamos"; $("h-reembolsos").hidden=b.dataset.t!=="reembolsos";});
+
+  // Tarjeta
+  const form=$("card-form"), editBtn=$("edit-card");
+  editBtn.addEventListener("click",()=>{form.hidden=false; editBtn.hidden=true; $("f-num").focus();});
+  $("cancel-card").addEventListener("click",()=>{form.reset(); form.hidden=true; editBtn.hidden=false;});
+  $("f-num").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,16); e.target.value=d.replace(/(\d{4})(?=\d)/g,"$1 ");});
+  $("f-exp").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,4); e.target.value=d.length>2?d.slice(0,2)+"/"+d.slice(2):d;});
+  $("f-cvv").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4);});
+  const luhn=s=>{let sum=0,alt=false;for(let i=s.length-1;i>=0;i--){let n=+s[i];if(alt){n*=2;if(n>9)n-=9;}sum+=n;alt=!alt;}return sum%10===0;};
+  const netOf=s=>/^4/.test(s)?"VISA":/^(5[1-5]|2[2-7])/.test(s)?"Mastercard":/^3[47]/.test(s)?"AMEX":"Débito";
+  function setErr(id,msg){$("e-"+id).textContent=msg; $("f-"+id).setAttribute("aria-invalid",msg?"true":"false"); return !msg;}
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const num=$("f-num").value.replace(/\D/g,""), name=$("f-name").value.trim(), exp=$("f-exp").value, cvv=$("f-cvv").value;
+    let ok=true;
+    ok=setErr("num", num.length<15?"Escribe los 16 dígitos de tu tarjeta.":!luhn(num)?"Revisa el número; no parece una tarjeta válida.":"")&&ok;
+    ok=setErr("name", name.length<3?"Escribe el nombre como aparece en la tarjeta.":"")&&ok;
+    const m=exp.match(/^(\d{2})\/(\d{2})$/); let expMsg="";
+    if(!m||+m[1]<1||+m[1]>12) expMsg="Usa el formato MM/AA.";
+    else if(new Date(2000+ +m[2], +m[1], 1) <= new Date(2026,10,1)) expMsg="Esta tarjeta ya venció.";
+    ok=setErr("exp",expMsg)&&ok;
+    ok=setErr("cvv", cvv.length<3?"El CVV son 3 dígitos atrás de la tarjeta.":"")&&ok;
+    if(!$("f-ok").checked){ say("Necesitamos tu autorización para domiciliar"); ok=false; }
+    if(!ok) return;
+    const last=num.slice(-4), net=netOf(num);
+    $("c-pan").textContent="•••• •••• •••• "+last; $("c-name").textContent=name.toUpperCase();
+    $("c-exp").textContent=exp; $("c-net").textContent=net; $("c-bank").textContent="Banco emisor detectado al validar";
+    const short=(net==="VISA"?"Visa":net)+" ••"+last;
+    document.querySelectorAll("[data-card-short]").forEach(el=>el.textContent=short);
+    form.reset(); form.hidden=true; editBtn.hidden=false; say("Tarjeta actualizada");
+  });
+
+  // Tabla de amortización (método francés, IVA sobre intereses). Pagos el día 4 de cada mes.
+  const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  function schedule(P,n){
+    const pago=pmt(P,TASA*(1+IVA),n); let s=P; const rows=[];
+    for(let k=1;k<=n;k++){const i=s*TASA, iva=i*IVA; let cap=pago-i-iva; if(k===n) cap=s;
+      const d=new Date(2026,10+k,4); rows.push({k,fecha:String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getFullYear()).slice(2), fechaLarga:d.getDate()+" "+MES[d.getMonth()]+" "+d.getFullYear(),saldo:s,cap,i,iva,total:cap+i+iva}); s-=cap;}
+    return rows;}
+  const m0=n=>n.toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  const plan=$("plan");
+  $("open-plan").addEventListener("click",()=>{
+    const P=+r.value, rows=liveRows()||schedule(P,plazo), tot=rows.reduce((a,x)=>a+x.total,0);
+    $("pl-monto").textContent=mx(P); $("pl-com").textContent=mx(comCI(P)); $("pl-recibe").textContent=mx(recibe(P)); $("pl-total").textContent=mx(tot);
+    $("pl-list").innerHTML=rows.map(x=>`<div class="inst"><span class="n">${String(x.k).padStart(2,"0")}</span><div><div class="sub">Vence el ${x.fechaLarga}</div><div class="sub">Capital ${mx(x.cap)} · interés e IVA ${mx(x.i+x.iva)}</div></div><b class="num">${mx(x.total)}</b></div>`).join("");
+    plan.hidden=false; $("close-plan").focus();});
+  $("close-plan").addEventListener("click",()=>plan.hidden=true);
+  plan.addEventListener("click",e=>{if(e.target===plan) plan.hidden=true;});
+
+  // Documentos para firmar, llenados con la simulación actual
+  const seen=new Set(["caratula"]); let doc="caratula";
+  const ORG='Norti Financiera, S.A. de C.V., SOFOM, E.N.R. · Monterrey, N.L.';
+  function renderDoc(){
+    const P=+r.value, rows=liveRows()||schedule(P,plazo), tot=rows.reduce((a,x)=>a+x.total,0), c=((liveRows()?live.cat:cat(P,plazo))*100).toFixed(1), last=rows[rows.length-1].fechaLarga;
+    const head=t=>`<h4>${t}</h4><div class="org">${ORG}</div>`;
+    const D={
+      caratula: head("Carátula de crédito")+`<div class="kv">
+        <div><b>CAT (Costo Anual Total)</b><span class="big2">${c}%</span><br>Sin IVA. Para fines informativos y de comparación.</div>
+        <div><b>Tasa de interés anual fija</b><span class="big2">55.0%</span><br>Sin IVA. Moratoria: 1.5 veces la ordinaria.</div>
+        <div><b>Monto del crédito</b><span class="big2">${mx(P)}</span></div>
+        <div><b>Monto total a pagar</b><span class="big2">${mx(tot)}</span></div>
+        <div><b>Plazo</b>${plazo} pagos mensuales</div><div><b>Fecha límite del último pago</b>${last}</div></div>
+        <div class="sec">Comisiones</div><p>Apertura: 2% del monto más IVA (${mx(comCI(P))}), se descuenta del depósito. Sin comisión por pago anticipado.</p>
+        <div class="sec">Advertencias</div><p>Incumplir tus obligaciones te puede generar intereses moratorios. Contratar créditos por arriba de tu capacidad de pago puede afectar tu historial crediticio.</p>
+        <div class="sec">Aclaraciones y reclamaciones</div><p>UNE de Norti: une@norti.mx (ejemplo). CONDUSEF: 55 5340 0999, condusef.gob.mx.</p>
+        <p style="font-size:10px;color:#5A666C">Registro de Contrato de Adhesión (RECA): pendiente de registro ante CONDUSEF.</p>`,
+      tabla: head("Tabla de amortización")+`<table><thead><tr><th>#</th><th>Fecha</th><th>Saldo</th><th>Capital</th><th>Interés</th><th>IVA</th><th>Total</th></tr></thead><tbody>${
+        rows.map(x=>`<tr><td>${x.k}</td><td style="text-align:left">${x.fecha}</td><td>${m0(x.saldo)}</td><td>${m0(x.cap)}</td><td>${m0(x.i)}</td><td>${m0(x.iva)}</td><td>${m0(x.total)}</td></tr>`).join("")
+        }<tr><th colspan="3">Totales</th><th>${m0(P)}</th><th>${m0(rows.reduce((a,x)=>a+x.i,0))}</th><th>${m0(rows.reduce((a,x)=>a+x.iva,0))}</th><th>${m0(tot)}</th></tr></tbody></table>`,
+      contrato: head("Contrato de crédito simple (resumen)")+`<p><b>Partes.</b> Norti Financiera y Mariana González (cliente de ejemplo).</p>
+        <p><b>Crédito.</b> Norti presta ${mx(P)} y deposita ${mx(recibe(P))} por SPEI a la cuenta BBVA ••4821 a nombre del cliente.</p>
+        <p><b>Pagos.</b> ${plazo} pagos mensuales según la tabla de amortización, por domiciliación, SPEI u OXXO.</p>
+        <p><b>Pago anticipado.</b> Puedes adelantar o liquidar cuando quieras, sin penalización; se aplica a capital.</p>
+        <p><b>Cancelación.</b> Puedes cancelar dentro de los 10 días hábiles siguientes a la firma sin costo, si no usaste el dinero.</p>
+        <p><b>Cobranza.</b> Solo en horarios permitidos y sin contactar a tus referencias ni a terceros, conforme a las disposiciones de CONDUSEF.</p>
+        <p><b>Datos personales.</b> Tratados conforme al aviso de privacidad. Norti no pide acceso a tus contactos ni a tus fotos.</p>
+        <p style="font-size:10px;color:#5A666C">Texto ilustrativo para el prototipo; el contrato real lo redacta y revisa un abogado.</p>`,
+      pagare: head("Pagaré")+`<p>Debo y pagaré incondicionalmente a la orden de Norti Financiera, S.A. de C.V., SOFOM, E.N.R., en Monterrey, Nuevo León, la cantidad de <b>${mx(P)}</b>, más intereses ordinarios a razón de 55.0% anual sin IVA sobre saldos insolutos, en ${plazo} pagos conforme a la tabla de amortización, con último vencimiento el ${last}.</p>
+        <p>En caso de mora se causarán intereses moratorios a razón de 1.5 veces la tasa ordinaria sobre el pago vencido.</p>
+        <p>Suscriptor: Mariana González (ejemplo). Fecha: 4 de noviembre de 2026.</p>`
+    };
+    $("paper").innerHTML=D[doc]; $("paper").scrollTop=0;
+  }
+  $("doctabs").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return;
+    doc=b.dataset.d; seen.add(doc); b.classList.add("ok");
+    document.querySelectorAll("#doctabs .chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); renderDoc(); gate();});
+  addEventListener("hashchange",()=>{ if(location.hash==="#firmar"){ renderDoc(); sizeSig(); } });
+  if(location.hash==="#firmar") renderDoc();
+
+  // Firma
+  const cv=$("sig"), ctx=cv.getContext("2d"); let drawing=false, signed=false;
+  function sizeSig(){const b=cv.getBoundingClientRect(); if(!b.width) return; const d=window.devicePixelRatio||1;
+    cv.width=b.width*d; cv.height=b.height*d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.strokeStyle="#14213D"; signed=false; gate();}
+  const pt=e=>{const b=cv.getBoundingClientRect(); return [e.clientX-b.left,e.clientY-b.top];};
+  cv.addEventListener("pointerdown",e=>{drawing=true; cv.setPointerCapture(e.pointerId); const [x,y]=pt(e); ctx.beginPath(); ctx.moveTo(x,y);});
+  cv.addEventListener("pointermove",e=>{if(!drawing) return; const [x,y]=pt(e); ctx.lineTo(x,y); ctx.stroke(); signed=true;});
+  cv.addEventListener("pointerup",()=>{drawing=false; gate();});
+  $("sig-clear").addEventListener("click",sizeSig);
+  $("f-read").addEventListener("change",gate);
+  function gate(){
+    const miss=[]; if(seen.size<4) miss.push("abre los "+(4-seen.size)+" documentos que faltan"); if(!signed) miss.push("firma"); if(!$("f-read").checked) miss.push("marca la casilla");
+    $("send").disabled=miss.length>0; $("send-why").textContent=miss.length?"Para continuar: "+miss.join(", ")+".":"Listo para enviar.";}
+  $("send").addEventListener("click",()=>{ if($("send").disabled) return; if(window.nortiEnviar){window.nortiEnviar(); return;} location.hash="#estado"; say("Solicitud firmada y enviada"); });
+  if(location.hash==="#firmar") requestAnimationFrame(sizeSig);
+
+  // --- Sesión y "mi préstamo" con la API (solo cuando hay ?api=) ---
+  const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+  let token=API?store.get("norti-token"):null;
+  const authApi=(method,path,body,extra)=>fetch(API+path,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(extra||{})},body:body?JSON.stringify(body):undefined})
+    .then(async res=>{const j=await res.json(); if(res.status===401){token=null; store.set("norti-token",null);} if(!res.ok) throw new Error(j.error||res.status); return j;});
+  const PRIVADAS=["inicio","pagar","historial","perfil","tarjeta","estado","firmar","registro"];
+  window.nortiGate=v=>API&&!token&&PRIVADAS.includes(v)?"entrar":(v==="entrar"&&(!API||token)?"inicio":v);
+  const dm=s=>{const [y,m,d]=s.split("-").map(Number); return d+" "+MES[m-1];};
+  const pesos=c=>mx(c/100);
+  async function cargarInicio(){
+    if(!API||!token) return;
+    try{
+      const yo=await authApi("GET","/api/yo");
+      const c=yo.cliente; const nombre=c?c.nombre:"";
+      $("i-hola").textContent=c?"Hola, "+nombre.split(" ")[0]:"Hola";
+      document.querySelectorAll("[data-iniciales]").forEach(e=>e.textContent=(nombre.split(" ").map(x=>x[0]).join("").slice(0,2)||"N").toUpperCase());
+      $("une-abrir").hidden=!c; if(c) cargarUne().catch(()=>{});
+      $("p-nombre").textContent=nombre||"Sin registro"; $("p-avisos-box").hidden=!c; if(c) $("p-avisos").checked=!(c.avisos&&c.avisos.recordatorios===false); $("p-cel").textContent=yo.telefono.slice(0,2)+" •••• "+yo.telefono.slice(-4); $("salir").hidden=false;
+      const ps=c?await authApi("GET","/api/prestamos"):[]; const p=ps.find(x=>x.estatus!=="liquidado")||ps[0];
+      if(!p){$("i-titulo").textContent="Aún no tienes préstamos"; $("i-saldo").textContent=mx(0); $("i-bar").style.width="0%"; $("i-avance").textContent="Simula tu préstamo en Solicitar"; $("i-prestamo").textContent=""; $("i-prox").textContent="—"; $("i-prox-fecha").textContent=""; $("i-movs").innerHTML='<div class="sub">Sin movimientos</div>'; return;}
+      window.nortiPrestamo=p; $("une-pr-txt").textContent="Es sobre mi préstamo de "+pesos(p.monto);
+      const [tabla,pagos]=await Promise.all([authApi("GET","/api/prestamos/"+p.id+"/amortizacion"),authApi("GET","/api/pagos?prestamoId="+p.id)]);
+      cargarCobranza(p).catch(()=>{});
+      const hechas=tabla.filter(x=>x.estatus==="pagada").length;
+      $("i-titulo").textContent=p.diasAtraso>0?"Tienes "+p.diasAtraso+" días de atraso":p.estatus==="liquidado"?"¡Préstamo liquidado!":"Vas muy bien";
+      $("i-saldo").textContent=pesos(p.saldoInsoluto); $("i-bar").style.width=Math.round(100*(p.monto-p.saldoInsoluto)/p.monto)+"%";
+      $("i-avance").textContent=hechas+" de "+tabla.length+" pagos"; $("i-prestamo").textContent="Préstamo de "+mx(p.monto/100).replace(".00","");
+      $("i-prox").textContent=p.proximoPago?pesos(p.proximoPago.monto):"—"; $("i-prox-fecha").textContent=p.proximoPago?dm(p.proximoPago.fecha):"";
+      const MET={spei:"Pago SPEI",oxxo:"Pago en OXXO",domiciliacion:"Pago domiciliado"};
+      $("i-movs").innerHTML=pagos.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5).map(x=>`<div class="row"><div>${MET[x.metodo]||"Pago"}<div class="sub">${dm(x.fecha)}</div></div><span class="num">−${pesos(x.monto)}</span></div>`).join("")||'<div class="sub">Sin movimientos</div>';
+    }catch(e){ if(!token){location.hash="#entrar";} else say("No se pudo cargar tu préstamo"); }
+  }
+  const telIn=$("f-tel"), otpIn=$("f-otp"); let enviado=false;
+  telIn.addEventListener("input",()=>{const d=telIn.value.replace(/\D/g,"").slice(0,10); telIn.value=d.replace(/^(\d{2})(\d{0,4})(\d{0,4}).*/,(m,a,b,c)=>[a,b,c].filter(Boolean).join(" ")); if(enviado){enviado=false; $("otp-box").hidden=true; $("otp-dev").hidden=true; $("login-btn").textContent="Enviarme el código";}});
+  $("login").addEventListener("submit",async e=>{
+    e.preventDefault(); const tel=telIn.value.replace(/\D/g,"");
+    if(!enviado){
+      if(!setErr("tel",tel.length===10?"":"Escribe tus 10 dígitos")) return;
+      try{const r=await authApi("POST","/api/auth/otp",{telefono:tel}); enviado=true; $("otp-box").hidden=false; $("login-btn").textContent="Entrar"; otpIn.value=""; otpIn.focus();
+        if(r.codigoDev){$("otp-dev").textContent="Servidor de prueba: tu código es "+r.codigoDev+" (en producción llega por SMS)."; $("otp-dev").hidden=false;}
+      }catch(err){setErr("tel",err.message);}
+      return;
+    }
+    if(!setErr("otp",/^\d{6}$/.test(otpIn.value)?"":"Son 6 dígitos")) return;
+    try{const r=await authApi("POST","/api/auth/verificar",{telefono:tel,codigo:otpIn.value}); token=r.token; store.set("norti-token",token);
+      if(r.cliente){location.hash="#inicio"; say("¡Qué gusto verte de nuevo!"); cargarInicio();} else {location.hash="#registro"; say("Sesión iniciada");}
+    }catch(err){setErr("otp",err.message);}
+  });
+  $("salir").addEventListener("click",()=>{token=null; store.set("norti-token",null); $("salir").hidden=true; location.hash="#entrar";});
+  show(); cargarInicio();
+
+  // --- Documentos del préstamo en "Mi cuenta": contrato/tabla y estados de cuenta mensuales (solo con ?api=) ---
+  const MESL2=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  async function verDoc(path){
+    const box=$("docs-paper"); box.innerHTML='<div class="sub" style="padding:16px;color:#5A666C">Cargando…</div>';
+    try{const res=await fetch(API+path,{headers:{Authorization:"Bearer "+token}}); if(!res.ok) throw new Error((await res.json()).error||res.status);
+      const fr=document.createElement("iframe"); fr.setAttribute("sandbox",""); fr.title="Documento"; fr.style.cssText="width:100%;height:440px;border:0;border-radius:12px;background:#FBFBF8;display:block";
+      fr.srcdoc=(await res.text()).replace("</head>","<style>body{background:#FBFBF8!important;font-size:12.5px}.hoja{margin:0!important;box-shadow:none!important;padding:14px 12px!important}.kv{grid-template-columns:1fr 1fr!important}.kv .big{font-size:17px!important}h1{font-size:17px!important}</style></head>");
+      box.innerHTML=""; box.appendChild(fr);
+    }catch(e){box.innerHTML='<div class="sub" style="padding:16px;color:#5A666C">No se pudo abrir el documento.</div>';}
+  }
+  document.querySelectorAll(".docbtn").forEach(b=>b.addEventListener("click",async()=>{
+    if(!API||!token){say("Disponible con tu cuenta en vivo"); return;}
+    const p=window.nortiPrestamo; if(!p){say("Aún no tienes préstamos"); return;}
+    $("docs").hidden=false; $("close-docs").focus();
+    if(b.dataset.doc==="caratula"){$("docs-t").textContent="Contrato y tabla de pagos"; $("docs-per").innerHTML=""; verDoc("/api/prestamos/"+p.id+"/caratula"); return;}
+    $("docs-t").textContent="Estados de cuenta";
+    try{const per=await authApi("GET","/api/prestamos/"+p.id+"/estados-cuenta");
+      $("docs-per").innerHTML=per.map((x,i)=>{const [y,m]=x.periodo.split("-").map(Number); return `<button class="chip" type="button" data-per="${x.periodo}" aria-pressed="${i===0}">${MESL2[m-1].slice(0,3)} ${String(y).slice(2)}${x.parcial?" · en curso":""}</button>`;}).join("");
+      if(per[0]) verDoc("/api/prestamos/"+p.id+"/estado-cuenta?periodo="+per[0].periodo);
+    }catch(e){say("No se pudieron cargar tus estados de cuenta");}
+  }));
+  $("docs-per").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return; document.querySelectorAll("#docs-per .chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); verDoc("/api/prestamos/"+window.nortiPrestamo.id+"/estado-cuenta?periodo="+b.dataset.per);});
+  $("close-docs").addEventListener("click",()=>$("docs").hidden=true);
+
+  // --- Cobranza en la app: pago vencido, promesa de pago y mensajes de Norti (solo con ?api=) ---
+  let promPrestamo=null, promDia=null;
+  const fechaLarga=s=>{const [y,m,d]=s.slice(0,10).split("-").map(Number); return d+" de "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][m-1];};
+  const hoyMty=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Monterrey"}).format(new Date());
+  async function cargarCobranza(p){
+    $("i-atraso").hidden=true; $("i-msgs-box").hidden=true; promPrestamo=null;
+    if(!p||p.estatus==="liquidado") return;
+    const cb=await authApi("GET","/api/prestamos/"+p.id+"/cobranza"); promPrestamo=p;
+    if(p.saldoExigible>0&&p.diasAtraso>0){
+      $("i-atraso").hidden=false; $("i-atraso-m").textContent=pesos(p.saldoExigible);
+      const pr=cb.promesaVigente;
+      $("i-atraso-t").textContent=pr?"Vencido · tienes una promesa de pago":"Tienes un pago vencido";
+      $("i-atraso-p").textContent=p.diasAtraso+(p.diasAtraso===1?" día":" días"); 
+      $("i-atraso-sub").textContent=pr?`Prometiste pagar ${pesos(pr.monto)} el ${fechaLarga(pr.fecha)}. Mientras tanto no te mandaremos avisos de atraso.`:"Pagar pronto evita más intereses moratorios. Si hoy no puedes, dinos cuándo.";
+      $("i-prometer").hidden=!!pr;
+    }
+    if(cb.avisos.length){$("i-msgs-box").hidden=false;
+      $("i-msgs").innerHTML=cb.avisos.slice(0,5).map(a=>`<div class="row" style="align-items:flex-start;gap:10px"><div style="font-size:14px">${a.mensaje.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</div><span class="sub" style="white-space:nowrap">${dm(a.fecha.slice(0,10))}</span></div>`).join("");}
+  }
+  $("i-prometer").addEventListener("click",()=>{ if(!promPrestamo) return;
+    const h=hoyMty(), dias=[...Array(8)].map((_,i)=>{const d=new Date(h+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+i); return d.toISOString().slice(0,10);});
+    promDia=dias[1];
+    $("prom-dias").innerHTML=dias.map((d,i)=>`<button class="chip" type="button" data-d="${d}" aria-pressed="${d===promDia}">${i===0?"Hoy":i===1?"Mañana":dm(d)}</button>`).join("");
+    $("f-pmonto").value=(promPrestamo.saldoExigible/100).toFixed(2); setErr("pmonto","");
+    $("promesa").hidden=false; $("close-prom").focus();});
+  $("prom-dias").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return; promDia=b.dataset.d; document.querySelectorAll("#prom-dias .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));});
+  $("close-prom").addEventListener("click",()=>$("promesa").hidden=true);
+  $("prom-ok").addEventListener("click",async()=>{
+    const m=Math.round(parseFloat($("f-pmonto").value.replace(/[,$\s]/g,""))*100);
+    if(!setErr("pmonto",m>0?"":"Escribe cuánto vas a pagar")) return;
+    try{await authApi("POST","/api/prestamos/"+promPrestamo.id+"/promesa",{fecha:promDia,monto:m}); $("promesa").hidden=true; say("Listo, anotamos tu promesa"); cargarInicio();}
+    catch(err){setErr("pmonto",err.message);}});
+  $("p-avisos").addEventListener("change",async e=>{const on=e.target.checked;
+    try{await authApi("POST","/api/yo/avisos",{recordatorios:on}); say(on?"Recordatorios activados":"Recordatorios apagados");}
+    catch(err){e.target.checked=!on; say("No se pudo guardar");}});
+
+  // --- Aclaraciones y quejas (UNE), solo con ?api= ---
+  let uneTipo="aclaracion", uneIdem=null;
+  const UNE_E={recibida:["next","Recibida"],en_atencion:["next","En revisión"],respondida:["ok","Respondida"]};
+  const escU=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  async function cargarUne(){
+    const l=await authApi("GET","/api/aclaraciones"); $("une-box").hidden=!l.length;
+    $("une-lista").innerHTML=l.map(a=>{const [cl,tx]=UNE_E[a.estatus];
+      return `<div class="row" style="flex-direction:column;align-items:stretch;gap:4px;border-top:1px solid rgba(255,255,255,.12);padding:10px 0">
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="mono" style="font-size:13px">${escU(a.folio)}</span><span class="pill ${cl}">${tx}</span></div>
+        <div style="font-size:14px">${escU(a.motivoTexto)}</div>
+        ${a.estatus==="respondida"?`<div class="sub">${a.procede===true?"Procedió · ":a.procede===false?"No procedió · ":""}${escU(a.respuesta)}</div>`:`<div class="sub">Te respondemos a más tardar el ${fechaLarga(a.fechaLimite)}</div>`}</div>`;}).join("");
+  }
+  $("une-abrir").addEventListener("click",()=>{uneIdem=null; $("f-umotivo").value=""; $("f-udesc").value=""; setErr("umotivo",""); setErr("udesc","");
+    $("une-pr-box").hidden=!window.nortiPrestamo; $("une").hidden=false; $("close-une").focus();});
+  $("close-une").addEventListener("click",()=>$("une").hidden=true);
+  $("une-tipo").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return; uneTipo=b.dataset.t; document.querySelectorAll("#une-tipo .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));});
+  ["umotivo","udesc"].forEach(k=>$("f-"+k).addEventListener("input",()=>{setErr(k,""); uneIdem=null;}));
+  $("une-ok").addEventListener("click",async()=>{
+    const motivo=$("f-umotivo").value, desc=$("f-udesc").value.trim();
+    const ok1=setErr("umotivo",motivo?"":"Elige el motivo"), ok2=setErr("udesc",desc.length>=10?"":"Cuéntanos un poco más (mínimo 10 caracteres)");
+    if(!ok1||!ok2) return;
+    uneIdem=uneIdem||("une-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)));
+    const btn=$("une-ok"); btn.disabled=true;
+    try{const a=await authApi("POST","/api/aclaraciones",{tipo:uneTipo,motivo,descripcion:desc,...(window.nortiPrestamo&&$("f-uprestamo").checked?{prestamoId:window.nortiPrestamo.id}:{})},{"Idempotency-Key":uneIdem});
+      $("une").hidden=true; say("Listo, tu folio es "+a.folio); cargarUne().catch(()=>{});}
+    catch(err){setErr("udesc",err.message);}
+    finally{btn.disabled=false;}});
+
+  // --- Registro del cliente nuevo (solo con ?api=) ---
+  let regDespues="#inicio", curpSeq=0;
+  const rCurp=$("f-rcurp"), rIng=$("f-ringreso");
+  rCurp.addEventListener("input",async()=>{
+    rCurp.value=rCurp.value.toUpperCase().replace(/[^A-Z0-9Ñ]/g,""); $("r-curp-ok").hidden=true; setErr("rcurp","");
+    if(rCurp.value.length!==18||!API) return;
+    const seq=++curpSeq;
+    try{const v=await authApi("POST","/api/curp/validar",{curp:rCurp.value}); if(seq!==curpSeq) return;
+      if(!v.ok){setErr("rcurp",v.error); return;}
+      const fn=new Date(v.fechaNacimiento+"T12:00:00Z").toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+      $("r-curp-ok").textContent="✓ CURP válida · naciste el "+fn; $("r-curp-ok").hidden=false;
+    }catch(e){if(seq===curpSeq) setErr("rcurp",e.message);}
+  });
+  $("f-raviso").addEventListener("change",()=>{if($("f-raviso").checked) $("e-raviso").textContent="";});
+  ["rnombre","remail","ringreso"].forEach(k=>$("f-"+k).addEventListener("input",()=>setErr(k,"")));
+  rIng.addEventListener("input",()=>{const d=rIng.value.replace(/\D/g,"").slice(0,9); rIng.value=d?(+d).toLocaleString("es-MX"):"";});
+  $("registro").addEventListener("submit",async e=>{
+    e.preventDefault(); if(!API) return;
+    const nombre=$("f-rnombre").value.trim().replace(/\s+/g," "), email=$("f-remail").value.trim(), ing=+rIng.value.replace(/\D/g,"");
+    let ok=setErr("rnombre",nombre.split(" ").length<2?"Escribe nombre y apellidos":"");
+    ok=setErr("rcurp",rCurp.value.length!==18?"La CURP tiene 18 caracteres":$("e-rcurp").textContent)&&ok;
+    ok=setErr("remail",/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)?"":"Revisa tu correo")&&ok;
+    ok=setErr("ringreso",ing>0?"":"Escribe cuánto ganas al mes")&&ok;
+    $("e-raviso").textContent=$("f-raviso").checked?"":"Necesitamos que aceptes el aviso de privacidad"; ok=ok&&$("f-raviso").checked;
+    if(!ok) return;
+    const btn=$("reg-btn"); btn.disabled=true; btn.textContent="Creando tu cuenta…";
+    try{await authApi("POST","/api/clientes",{nombre,curp:rCurp.value,email,ingresoMensual:ing*100});
+      say("¡Listo, ya tienes cuenta!"); const ir=regDespues; regDespues="#inicio"; location.hash=ir; cargarInicio();
+    }catch(err){const m=err.message; setErr(/CURP|fecha|edad/i.test(m)?"rcurp":/correo/i.test(m)?"remail":/ingreso/i.test(m)?"ringreso":"rnombre",m);}
+    finally{btn.disabled=false; btn.textContent="Crear mi cuenta";}
+  });
+
+  // --- Documentos para firmar generados por norti-core (solo con ?api=) ---
+  let docsCache={key:"",html:""}, docsSeq=0;
+  async function docsServidor(){
+    const key=r.value+"|"+plazo+"|"+(token||"");
+    if(docsCache.key===key) return docsCache.html;
+    const res=await fetch(API+"/api/documentos/caratula",{method:"POST",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},
+      body:JSON.stringify({productoId:"personal-v1",monto:+r.value*100,plazo,frecuencia:"mensual"})});
+    if(!res.ok) throw new Error("docs "+res.status);
+    docsCache={key,html:await res.text()}; return docsCache.html;
+  }
+  const renderDocLocal=renderDoc;
+  renderDoc=async function(){
+    if(!API){renderDocLocal(); return;}
+    const seq=++docsSeq;
+    try{
+      const h=await docsServidor(); if(seq!==docsSeq) return;
+      const css=`<style>body{background:#FBFBF8!important;font-size:12.5px}.hoja{display:none;margin:0!important;max-width:none!important;box-shadow:none!important;border-radius:0!important;padding:14px 12px!important}#${doc}{display:block}h1{font-size:17px!important}.kv{grid-template-columns:1fr 1fr!important}.kv .big{font-size:18px!important}</style>`;
+      const fr=document.createElement("iframe");
+      fr.setAttribute("sandbox",""); fr.title="Documento: "+doc; fr.style.cssText="width:100%;height:300px;border:0;border-radius:10px;background:#FBFBF8;display:block";
+      fr.srcdoc=h.replace("</head>",css+"</head>");
+      const p=$("paper"); p.innerHTML=""; p.style.padding="6px"; p.appendChild(fr);
+      const tag=document.createElement("div"); tag.style.cssText="font-size:10px;color:#5A666C;text-align:center;padding-top:4px"; tag.textContent="Generado por el sistema de Norti con tu simulación · tasa provisional"; p.appendChild(tag);
+    }catch(e){ if(seq===docsSeq){$("paper").style.padding=""; renderDocLocal();} }
+  };
+  if(location.hash==="#firmar") renderDoc();
+
+  // --- Enviar la solicitud firmada y seguir su estado (solo con ?api=) ---
+  let idemSol=null, pollT=null;
+  const nuevaLlave=()=>{try{return crypto.randomUUID()}catch{return "sol-"+Date.now()+"-"+Math.random().toString(36).slice(2)}};
+  if(API) window.nortiEnviar=async function(){
+    if(!token){location.hash="#entrar"; return;}
+    const btn=$("send"); btn.disabled=true; btn.textContent="Enviando…";
+    try{
+      const yo=await authApi("GET","/api/yo");
+      if(!yo.cliente){say("Primero completa tu registro"); regDespues="#firmar"; location.hash="#registro"; return;}
+      idemSol=idemSol||nuevaLlave(); // la misma llave en reintentos: si se corta la red, no se crea dos veces
+      const res=await fetch(API+"/api/solicitudes",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"Idempotency-Key":idemSol},
+        body:JSON.stringify({clienteId:yo.cliente.id,productoId:"personal-v1",monto:+r.value*100,plazo,frecuencia:"mensual",aceptaDocumentos:true})});
+      const j=await res.json(); if(!res.ok) throw new Error(j.error||res.status);
+      idemSol=null; store.set("norti-sol",j.id); location.hash="#estado"; say("Solicitud firmada y enviada");
+    }catch(e){var errEnvio="No se pudo enviar: "+e.message;}
+    finally{btn.textContent="Firmar y enviar solicitud"; if(location.hash==="#firmar") gate(); if(errEnvio) $("send-why").textContent=errEnvio;}
+  };
+  const PASOS=[["Solicitud enviada","Recibimos tu solicitud y tus documentos firmados."],["Verificación de identidad","Validamos tu INE y tu selfie."],["Revisión de crédito","Consultamos Buró. Suele tardar menos de 1 hora."],["Contrato","Se formaliza con la firma que ya hiciste al aprobarse."],["Depósito a tu cuenta","Por SPEI, en minutos."]];
+  const NIVEL={borrador:0,enviada:1,kyc_ok:2,en_revision:2,aprobada:3,rechazada:3,firmada:4,dispersada:5};
+  const TIT={enviada:["Recibimos tu solicitud","next","Enviada"],kyc_ok:["Estamos revisando tu solicitud","next","En revisión"],en_revision:["Un analista está revisando tu solicitud","next","En revisión"],
+    aprobada:["¡Tu crédito fue aprobado!","ok","Aprobada"],rechazada:["Por ahora no pudimos aprobarte","muted","No aprobada"],firmada:["Contrato firmado, preparando tu depósito","ok","Firmada"],dispersada:["¡Listo! Depositamos tu dinero","ok","Depositada"]};
+  async function cargarEstado(){
+    clearTimeout(pollT);
+    if(!API||!token||location.hash!=="#estado") return;
+    try{
+      let id=store.get("norti-sol");
+      if(!id){const ls=await authApi("GET","/api/solicitudes"); id=ls[0]&&ls[0].id; if(!id){$("e-titulo").textContent="Aún no tienes solicitudes"; return;}}
+      const s=await authApi("GET","/api/solicitudes/"+id);
+      const [tit,cl,tx]=TIT[s.estatus]||["Tu solicitud","muted",s.estatus];
+      $("e-folio").textContent="Solicitud NRT-"+s.id.slice(0,8).toUpperCase(); $("e-titulo").textContent=tit;
+      $("e-pediste").textContent=mx(s.monto/100).replace(".00","")+" a "+s.plazo+" meses"; $("e-pill").className="pill "+cl; $("e-pill").textContent=tx;
+      const n=NIVEL[s.estatus]??1;
+      const cuando=k=>{const ev=s.timeline.find(t=>NIVEL[t.estatus]===k); return ev?new Date(ev.fecha).toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";};
+      $("e-tl").innerHTML=PASOS.map(([t,sub],i)=>{const k=i+1, mal=s.estatus==="rechazada"&&k===3, hecho=k<=n&&!mal, ahora=k===n+1&&s.estatus!=="rechazada";
+        return `<li class="${hecho?"done":ahora?"now":""}"><span class="dot">${hecho?"✓":mal?"✕":k}</span><div><b>${t}</b><span class="sub">${mal?"No aprobada":hecho&&cuando(k)?cuando(k):sub}</span></div></li>`;}).join("");
+      $("e-motivo").hidden=s.estatus!=="rechazada"; $("e-motivo").textContent=s.estatus==="rechazada"?"Puedes volver a solicitar más adelante. Si tienes dudas, escríbenos por el chat o acude a la UNE.":"";
+      if(!["rechazada","dispersada"].includes(s.estatus)) pollT=setTimeout(cargarEstado,10000);
+    }catch(e){say("No se pudo cargar tu solicitud");}
+  }
+  addEventListener("hashchange",cargarEstado); cargarEstado();
+  $("salir").addEventListener("click",()=>store.set("norti-sol",null));
+
+  // --- Pagar e Historial con la API ---
+  const grupos=(s,n)=>s.replace(new RegExp("(\\d{"+n+"})(?=\\d)","g"),"$1 ");
+  const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const dl=s=>{const [y,m,d]=s.split("-").map(Number); return d+" de "+MESL[m-1];};
+  async function prestamoActual(){const ps=await authApi("GET","/api/prestamos"); return {ps, p:ps.find(x=>x.estatus!=="liquidado")||null};}
+  async function cargarPagar(concepto){
+    if(!API||!token) return;
+    try{
+      const {p}=await prestamoActual();
+      if(!p){$("p-monto").textContent=mx(0); $("p-limite").textContent="No tienes pagos pendientes"; return;}
+      const chips=document.querySelectorAll("#montos .chip");
+      chips[0].dataset.m=m0(p.proximoPago?p.proximoPago.monto/100:0); chips[1].dataset.m=m0(p.montoLiquidacion/100);
+      concepto=concepto||[...chips].find(c=>c.getAttribute("aria-pressed")==="true")?.dataset.c||"cuota";
+      const [spei,oxxo]=await Promise.all(["spei","oxxo"].map(metodo=>authApi("POST","/api/pagos/referencia",{prestamoId:p.id,metodo,concepto})));
+      $("p-monto").textContent=pesos(spei.montoSugerido);
+      $("p-limite").textContent=concepto==="liquidacion"?"Válido para liquidar hoy, "+dl(spei.vigencia):spei.vigencia?"Fecha límite: "+dl(spei.vigencia):"";
+      $("c-spei").dataset.copy=spei.referencia; $("r-spei").textContent=spei.referencia.slice(0,6)+" "+grupos(spei.referencia.slice(6),4);
+      $("c-oxxo").dataset.copy=oxxo.referencia; $("r-oxxo").textContent=grupos(oxxo.referencia,4);
+    }catch(e){say("No se pudieron generar tus referencias");}
+  }
+  $("montos").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(b&&API&&token) cargarPagar(b.dataset.c);});
+  async function cargarHistorial(){
+    if(!API||!token) return;
+    try{
+      const {ps}=await prestamoActual();
+      if(!ps.length){$("h-prestamos").innerHTML='<div class="glass sub">Aún no tienes préstamos.</div>'; return;}
+      const tablas=await Promise.all(ps.map(p=>authApi("GET","/api/prestamos/"+p.id+"/amortizacion")));
+      const total=ps.reduce((a,p)=>a+p.monto,0), liq=ps.filter(p=>p.estatus==="liquidado").length;
+      const PILL={vigente:["next","Vigente"],vencido:["next","Con atraso"],liquidado:["ok","Liquidado"]};
+      $("h-prestamos").innerHTML=`<div class="row sub"><span>${ps.length} préstamo${ps.length>1?"s":""} · ${mx(total/100).replace(".00","")} en total</span><span>${liq} liquidado${liq===1?"":"s"}</span></div>`+
+        ps.map((p,i)=>{const t=tablas[i], hechas=t.filter(c=>c.estatus==="pagada").length, pagado=t.reduce((a,c)=>a+(c.estatus==="pagada"?c.total:0),0), [cl,tx]=PILL[p.estatus];
+          const desde=p.fechaDispersion.split("-").map(Number);
+          return `<details class="glass loan"${i===0?" open":""}><summary><span class="num" style="font-size:17px">${mx(p.monto/100).replace(".00","")} · ${p.plazo} meses</span><span class="pill ${cl}">${tx}</span><span class="sub">NRT-${p.id.slice(0,8).toUpperCase()} · desde ${desde[2]} ${MES[desde[1]-1]} ${desde[0]}</span><span class="sub chev">⌄</span></summary>
+          <div class="more"><div class="bar" style="margin-top:4px"><span style="width:${Math.round(100*hechas/t.length)}%"></span></div>
+          <div class="sub">${hechas} de ${t.length} pagos hechos${p.diasAtraso?", "+p.diasAtraso+" días de atraso":", al corriente"}</div>
+          <div class="mini"><div><span class="sub">Pagado</span><b>${mx(pagado/100).split(".")[0]}</b></div><div><span class="sub">Saldo</span><b>${mx(p.saldoInsoluto/100).split(".")[0]}</b></div><div><span class="sub">Tasa*</span><b>${Math.round(p.tasaAnual*100)}%</b></div></div></div></details>`;}).join("")+
+        '<p class="cat">*Tasa anual fija sin IVA. Provisional mientras se define el producto.</p>';
+    }catch(e){say("No se pudo cargar tu historial");}
+  }
+  addEventListener("hashchange",()=>{const v=location.hash.slice(1); if(v==="pagar") cargarPagar(); if(v==="historial") cargarHistorial();});
+  if(location.hash==="#pagar") cargarPagar(); if(location.hash==="#historial") cargarHistorial();
+})();
+</script>
