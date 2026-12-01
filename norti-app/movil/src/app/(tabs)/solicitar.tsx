@@ -7,9 +7,10 @@ import { fecha, pesos, porcentaje } from '../../lib/formato';
 import type { Producto, Simulacion } from '../../lib/tipos-app';
 import { useDatos } from '../../lib/useDatos';
 import { Boton, Cargando, Chip, Fila, Fondo, MensajeError, Pantalla, Texto, Vidrio } from '../../ui/componentes';
+import { Deslizador } from '../../ui/Deslizador';
 import { C } from '../../ui/tema';
 
-const PASO = 1_000_00;
+const PASO = 500_00;
 
 export default function Solicitar() {
   const { datos: productos, error, recargar } = useDatos(api.productos);
@@ -34,18 +35,15 @@ export default function Solicitar() {
   if (!producto) return <Pantalla><Cargando /></Pantalla>;
 
   const plazos = producto.plazos.mensual;
-  const cambiar = (d: number) => setMonto((m) => Math.min(producto.montoMax, Math.max(producto.montoMin, m + d)));
 
   return (
     <Pantalla>
       <Texto tipo="titulo">¿Cuánto necesitas?</Texto>
       <Vidrio>
         <Texto tipo="etiqueta">Monto</Texto>
-        <Fila>
-          <Pressable accessibilityLabel="Menos $1,000" onPress={() => cambiar(-PASO)} style={boton}><Texto style={{ fontSize: 24 }}>−</Texto></Pressable>
-          <Texto tipo="grande">{pesos(monto, false)}</Texto>
-          <Pressable accessibilityLabel="Más $1,000" onPress={() => cambiar(PASO)} style={boton}><Texto style={{ fontSize: 24 }}>+</Texto></Pressable>
-        </Fila>
+        <Texto tipo="grande" style={{ textAlign: 'center', fontSize: 40, lineHeight: 46 }}>{pesos(monto, false)}</Texto>
+        <Deslizador min={producto.montoMin} max={producto.montoMax} paso={PASO} valor={monto} onCambio={setMonto}
+          etiqueta="Monto del préstamo" textoValor={pesos(monto, false)} />
         <Fila><Texto tipo="sub">{pesos(producto.montoMin, false)}</Texto><Texto tipo="sub">{pesos(producto.montoMax, false)}</Texto></Fila>
       </Vidrio>
 
@@ -101,5 +99,3 @@ export default function Solicitar() {
     </Pantalla>
   );
 }
-
-const boton = { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.borde, alignItems: 'center', justifyContent: 'center' } as const;

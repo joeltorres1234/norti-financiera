@@ -112,7 +112,8 @@ export function MensajeError({ mensaje, reintentar }: { mensaje: string; reinten
 }
 
 const s = StyleSheet.create({
-  contenido: { padding: ESP.pantalla, paddingBottom: 32, gap: ESP.bloque },
+  // En pantallas anchas (web en computadora) la app no se estira: queda en una columna como en el teléfono.
+  contenido: { padding: ESP.pantalla, paddingBottom: 32, gap: ESP.bloque, width: '100%', maxWidth: 520, alignSelf: 'center' },
   vidrio: { borderRadius: R.tarjeta, borderWidth: 1, borderColor: C.borde, backgroundColor: C.vidrio, overflow: 'hidden' },
   texto: { color: C.texto, fontSize: 15, lineHeight: 21 },
   titulo: { fontSize: 26, lineHeight: 31, fontWeight: '800', letterSpacing: -0.3 },
