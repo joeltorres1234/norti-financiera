@@ -51,6 +51,9 @@ export default function Entrar() {
               placeholder="81 1234 5678" autoComplete="tel" textContentType="telephoneNumber" error={error} maxLength={16} />
             <Boton titulo="Enviar código" onPress={pedirCodigo} cargando={enviando} />
             <Texto tipo="legal">Te mandamos un código por SMS para confirmar que el número es tuyo.</Texto>
+            {__DEV__ ? (
+              <Boton titulo="Probar con la cliente de ejemplo" tipo="secundario" onPress={() => setTelefono('8100002290')} />
+            ) : null}
           </>
         ) : (
           <>

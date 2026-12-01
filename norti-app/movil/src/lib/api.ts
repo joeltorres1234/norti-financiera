@@ -1,10 +1,21 @@
 // Cliente HTTP de la API de norti-core (ver norti-core/docs/api.md).
-// La URL base sale de EXPO_PUBLIC_API_URL; en desarrollo apunta al servidor local.
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import type {
   Aclaracion, Cliente, Pago, Prestamo, Producto, Simulacion, Solicitud, Amortizacion, MetodoPago,
 } from './tipos-app';
 
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+/**
+ * URL de la API. Si EXPO_PUBLIC_API_URL no está definida, en desarrollo se usa la misma computadora que sirve la app
+ * (la IP que Expo Go ya conoce) en el puerto 3000. Así el teléfono encuentra la API sin configurar nada.
+ */
+function urlPorOmision(): string {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') return `http://${window.location.hostname}:3000`;
+  const host = Constants.expoConfig?.hostUri?.split(':')[0];
+  return host ? `http://${host}:3000` : 'http://localhost:3000';
+}
+
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || urlPorOmision()).replace(/\/$/, '');
 
 export class ErrorApi extends Error {
   constructor(public status: number, mensaje: string) { super(mensaje); }

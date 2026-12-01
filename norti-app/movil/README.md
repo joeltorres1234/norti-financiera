@@ -1,5 +1,7 @@
 # Norti, app para clientes
 
+**¿Solo quieres probarla?** Sigue [COMO-PROBAR.md](COMO-PROBAR.md) (`npm install` y luego `npm run probar`).
+
 App de iOS, Android y web hecha con Expo (SDK 58), Expo Router y TypeScript. Consume la API de [`norti-core`](../../norti-core/docs/api.md).
 
 ## Pantallas
@@ -27,12 +29,12 @@ cd norti-core && npm start            # http://localhost:3000
 # 2. La app
 cd norti-app/movil
 npm install
-cp .env.example .env                  # EXPO_PUBLIC_API_URL
+cp .env.example .env                  # opcional: por omisión usa la API de esta computadora
 npx expo start                        # i = iOS, a = Android, w = web
 ```
 
 Fuera de producción la API regresa el código SMS en la respuesta y la app lo muestra como "Modo de prueba".
-En un teléfono físico, `EXPO_PUBLIC_API_URL` debe apuntar a la IP de tu computadora (no a `localhost`).
+Si `EXPO_PUBLIC_API_URL` está vacía, la app busca la API en la misma computadora que la sirve (puerto 3000), también desde el teléfono.
 
 Como la app usa módulos nativos (`expo-secure-store`, `expo-blur`, `react-native-webview`), en teléfono se prueba con un
 *development build* (`npx eas-cli@latest build --profile development`) o con Expo Go si incluye esas versiones.
